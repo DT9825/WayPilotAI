@@ -8,7 +8,7 @@ import {
   type View,
   type Task,
 } from "../domain/model";
-import { check, uid, digest, record } from "./common";
+import { check, uid, digest, record, safeEqual } from "./common";
 import { z } from "zod";
 const item = z.string().trim().min(1).max(300);
 export const publication = z.object({
@@ -204,6 +204,14 @@ export async function card(
   c: Channel,
   auth: string,
 ): Promise<Card> {
+  let t: Task | undefined;
+  if (c === "guest") {
+    check(safeEqual(auth, e.guestId), "无效的来宾链接", 403);
+  } else {
+    const h = await digest(auth);
+    t = e.staff?.tasks?.find((item) => safeEqual(item.hash, h));
+    check(t, "该任务已撤销或无权访问", 403);
+  }
   const release = active(e[c]);
   const { version, gate, multiGate, openGates, recs, info, at, expires } =
     release;
@@ -221,12 +229,7 @@ export async function card(
     travel: e.travel || "walk",
     changed: release.gateVersion > 1,
   };
-  if (c === "guest") {
-    check(auth === e.guestId, "无效的来宾链接", 403);
-  } else {
-    const h = await digest(auth),
-      t = release.tasks?.find((t) => t.hash === h);
-    check(t, "该任务已撤销或无权访问", 403);
+  if (t) {
     const { hash, nonce, ...task } = t;
     view.task = task;
     view.receipts = await receipts(db, e, t);

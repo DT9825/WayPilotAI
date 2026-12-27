@@ -85,6 +85,7 @@ const Schema = Annotation.Root({
   env: Annotation<Env>(),
   resume: Annotation<{ gate: Place; wrong?: Place } | undefined>(),
   confirm: Annotation<boolean>(),
+  ip: Annotation<string | undefined>(),
 });
 type State = typeof Schema.State;
 async function activity({ event: e, env }: State) {
@@ -92,7 +93,7 @@ async function activity({ event: e, env }: State) {
   e.phase = "gates";
   return { event: e };
 }
-async function locate({ event: e, env }: State) {
+async function locate({ event: e, env, ip }: State) {
   e.gates = await new Amap(e, env).gates();
   const center = coord(e.amend),
     norm = (s: string) => s.replace(/[()（） ·\-—]/g, "");
@@ -129,7 +130,7 @@ async function locate({ event: e, env }: State) {
       : defaultNav;
   }
   if (!target && e.gates.length > 0 && e.facts.gate) {
-    const aiPick = await resolveGates(e, env);
+    const aiPick = await resolveGates(e, env, ip);
     if (aiPick.gate && dirConsistent(e.facts.gate, aiPick.gate.xy, center)) {
       target = aiPick.gate;
       if (
@@ -237,6 +238,7 @@ export async function run(
   env: Env,
   resume?: State["resume"],
   confirm = false,
+  ip?: string,
 ) {
   check(
     resume || confirm || moving.includes(e.phase),
@@ -245,7 +247,7 @@ export async function run(
   );
   try {
     const outcome = await graph.invoke(
-      { event: e, env, resume, confirm },
+      { event: e, env, resume, confirm, ip },
       { configurable: { thread_id: e.id + ":" + e.run } },
     );
     Object.assign(e, outcome.event);

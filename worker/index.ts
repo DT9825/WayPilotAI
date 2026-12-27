@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { bodyLimit } from "hono/body-limit";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import { action, event } from "./actions";
 import { card, view } from "./publish";
 import { check, digest, limit, uid, Problem, type Env } from "./common";
@@ -12,6 +12,29 @@ type Scope = {
 };
 type C = Context<Scope>;
 const app = new Hono<Scope>();
+const ipKey = async (c: C) =>
+  Math.floor(Date.now() / 3600000) +
+  ":" +
+  (await digest(c.req.header("CF-Connecting-IP") || "local")).slice(0, 24);
+const workspaceBody = z.object({
+  action: z.string(),
+  key: z.string().optional(),
+});
+const receiptBody = z.object({
+  kind: z.string(),
+  version: z.number().int(),
+});
+const jsonObject = z.record(z.string(), z.unknown());
+app.use("*", async (c, next) => {
+  await next();
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("Referrer-Policy", "no-referrer");
+  if (!c.res.headers.has("Content-Security-Policy"))
+    c.header(
+      "Content-Security-Policy",
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+});
 app.onError((err, c) => {
   const status =
     err instanceof Problem
@@ -56,16 +79,25 @@ app.get("/ready", async (c) => {
 });
 app.get("/_AMapService/*", async (c) => {
   const src = new URL(c.req.url),
-    path = src.pathname.slice("/_AMapService".length);
+    path = src.pathname.slice("/_AMapService".length),
+    cb = src.searchParams.get("callback");
   check(
-    c.req.header("Sec-Fetch-Site") !== "cross-site" &&
-      /^\/(v4\/map\/styles|v[34]\/map\/[^/]+|v3\/config\/district|v3\/ip|v3\/log\/init|v5\/map\/[^/]+|v4\/map\/styles\/[^/]+)$/.test(
+    c.req.header("Sec-Fetch-Site") === "same-origin" &&
+      !path.includes("..") &&
+      !path.includes("%") &&
+      /^\/(v4\/map\/styles|v[34]\/map\/[a-zA-Z0-9._-]+|v3\/config\/district|v3\/ip|v3\/log\/init|v5\/map\/[a-zA-Z0-9._-]+|v4\/map\/styles\/[a-zA-Z0-9._-]+)$/.test(
         path,
       ) &&
       c.env.AMAP_SECURITY_CODE,
     "地图代理未开放此路径",
     403,
   );
+  check(
+    cb === null || /^[a-zA-Z_$][a-zA-Z0-9_$.]{0,63}$/.test(cb),
+    "地图代理参数无效",
+    400,
+  );
+  await limit(c.env.DB, "amap:" + (await ipKey(c)), 600);
   const target = new URL(
     path,
     path.startsWith("/v4/map/styles")
@@ -80,16 +112,26 @@ app.get("/_AMapService/*", async (c) => {
     signal: AbortSignal.timeout(9000),
   });
   const ct = r.headers.get("Content-Type");
+  const allowedCt =
+    ct &&
+    /^(application\/(json|javascript|x-javascript|octet-stream|x-protobuf)|text\/(javascript|plain)|image\/(png|jpeg|webp)|font\/)/i.test(
+      ct.trim(),
+    );
   return new Response(r.body, {
     status: r.status,
     headers: {
       "Content-Type":
         r.ok &&
-        src.searchParams.has("callback") &&
+        cb !== null &&
         (!ct || ct.startsWith("application/octet-stream"))
           ? "application/javascript; charset=utf-8"
-          : ct || "application/octet-stream",
+          : allowedCt
+            ? ct!
+            : "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy":
+        "default-src 'none'; frame-ancestors 'none'; sandbox",
     },
   });
 });
@@ -114,12 +156,7 @@ api.use("*", async (c, next) => {
       403,
     );
   }
-  c.set(
-    "ip",
-    Math.floor(Date.now() / 3600000) +
-      ":" +
-      (await digest(c.req.header("CF-Connecting-IP") || "local")).slice(0, 24),
-  );
+  c.set("ip", await ipKey(c));
   if (!/\/guest\/|\/task($|\/)/.test(url.pathname)) {
     let cookie = getCookie(c, "wp");
     if (!cookie || !/^[a-f0-9]{64}$/.test(cookie)) {
@@ -155,7 +192,7 @@ async function load(c: C, id: string, admin = true): Promise<EventData> {
   const row = await c.env.DB.prepare("SELECT data,owner FROM events WHERE id=?")
     .bind(id)
     .first<{ data: string; owner: string }>();
-  check(row, "找不到活动", 404);
+  check(row, admin ? "找不到活动" : "链接无效", admin ? 404 : 403);
   check(!admin || row.owner === c.get("owner"), "当前浏览器无管理权限", 403);
   return JSON.parse(row.data);
 }
@@ -182,7 +219,7 @@ api.get("/session", async (c) => {
 api.post("/workspace", async (c) => {
   await limit(c.env.DB, "ws:" + c.get("ip"), 60);
   const url = new URL(c.req.url),
-    b = await c.req.json<{ action: string; key?: string }>();
+    b = workspaceBody.parse(await c.req.json());
   let next = "";
   if (b.action === "new") next = uid() + uid();
   else if (b.action === "switch") {
@@ -265,8 +302,12 @@ api.post("/events/:id", async (c) => {
   const db = c.env.DB,
     k = key(c),
     e = await load(c, c.req.param("id")),
-    b = await c.req.json<{ kind: string; revision: number }>(),
-    prev = e.revision;
+    b = jsonObject.parse(await c.req.json()) as {
+      kind: string;
+      revision: number;
+    },
+    prev = e.revision,
+    prevPhase = e.phase;
   const hash = await digest(JSON.stringify(b));
   const prior = await db
     .prepare("SELECT digest FROM changes WHERE event=? AND request=?")
@@ -276,8 +317,10 @@ api.post("/events/:id", async (c) => {
     check(prior.digest === hash, "请求编号重复", 409);
     return c.json(await view(db, e, base(c)));
   }
+  await limit(db, "act:" + c.get("ip"), 180);
   check(b?.revision === prev, "草稿已更新，刷新后请重新确认", 409);
-  if (b.kind === "advance") {
+  const leased = ["advance", "ask", "gate"].includes(b.kind);
+  if (leased) {
     const lease = await db
       .prepare(
         "UPDATE events SET lease=? WHERE id=? AND revision=? AND lease<?",
@@ -289,7 +332,7 @@ api.post("/events/:id", async (c) => {
   try {
     await action(e, b, c.env, c.get("ip"));
   } catch (error) {
-    if (b.kind === "advance")
+    if (leased)
       await db
         .prepare("UPDATE events SET lease=0 WHERE id=? AND revision=?")
         .bind(e.id, prev)
@@ -318,7 +361,8 @@ api.post("/events/:id", async (c) => {
         b.kind,
         k,
         hash,
-        ["release", "pause", "revoke"].includes(b.kind) || e.phase === "review"
+        ["release", "pause", "revoke"].includes(b.kind) ||
+          (prevPhase !== "review" && e.phase === "review")
           ? json
           : null,
       ),
@@ -332,17 +376,19 @@ function credential(raw: string | undefined) {
   return match;
 }
 api.get("/guest/:token", async (c) => {
+  await limit(c.env.DB, "pub:" + c.get("ip"), 300);
   const [, id, auth] = credential(c.req.param("token"));
   return c.json(await card(c.env.DB, await load(c, id, false), "guest", auth));
 });
 api.get("/task", async (c) => {
+  await limit(c.env.DB, "pub:" + c.get("ip"), 300);
   const [, id, auth] = credential(c.req.header("X-Task"));
   return c.json(await card(c.env.DB, await load(c, id, false), "staff", auth));
 });
 api.post("/task/receipts", async (c) => {
   await limit(c.env.DB, "rcpt:" + c.get("ip"), 120);
   const [, id, auth] = credential(c.req.header("X-Task")),
-    b = await c.req.json<{ kind: string; version: number }>();
+    b = receiptBody.parse(await c.req.json());
   const db = c.env.DB,
     e = await load(c, id, false),
     info = await card(db, e, "staff", auth);

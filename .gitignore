@@ -12,3 +12,8 @@ tmp/
 wrangler.prod.jsonc
 评审规则/
 开发书/
+recordings/
+assets/
+audio/
+data/
+*.zip

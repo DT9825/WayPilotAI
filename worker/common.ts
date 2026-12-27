@@ -28,6 +28,14 @@ export async function digest(s: string) {
     .map((n) => n.toString(16).padStart(2, "0"))
     .join("");
 }
+export function safeEqual(a: string, b: string) {
+  const x = new TextEncoder().encode(a),
+    y = new TextEncoder().encode(b);
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
 export function record(
   e: EventData,
   tool: string,

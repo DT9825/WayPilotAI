@@ -30,6 +30,18 @@ const facts = z.object(
     Object.keys(labels).map((k) => [k, z.string().trim().max(300)]),
   ) as Record<Field, z.ZodString>,
 );
+const postId = z
+  .string()
+  .trim()
+  .regex(/^[PS]\d{1,2}$/i);
+const aiPatch = z.object({
+  people: num.nullish(),
+  signs: num.nullish(),
+  strategy: z.enum(["risk", "coverage", "stable", "near"]).nullish(),
+  lock: postId.nullish(),
+  ban: postId.nullish(),
+  unlock: postId.nullish(),
+});
 const create = z.object({
   notice: z.string().trim().max(5000),
   supplement: z.string().max(1500).default(""),
@@ -97,7 +109,8 @@ export async function action(e: EventData, b: any, env: Env, ip: string) {
     case "advance":
       check(b.run === e.run, "运行已过期", 409);
       if (e.phase === "parse") await limit(env.DB, "model:" + ip, 5);
-      await run(e, env);
+      else if (e.phase !== "solve") await limit(env.DB, "step:" + ip, 90);
+      await run(e, env, undefined, false, ip);
       break;
     case "cancel":
       check(moving.includes(e.phase), "分析已结束");
@@ -202,30 +215,24 @@ export async function action(e: EventData, b: any, env: Env, ip: string) {
       review();
       await limit(env.DB, "ask:" + ip, 25);
       const q = z.string().trim().min(1).max(300).parse(b.question);
-      const { reply, action: patch } = await consult(e, q, env);
+      const { reply, action: rawPatch } = await consult(e, q, env);
+      const parsedPatch = rawPatch ? aiPatch.safeParse(rawPatch) : undefined;
+      const patch = parsedPatch?.success ? parsedPatch.data : undefined;
       const applied: string[] = [];
       if (patch) {
         let changed = false;
         const res = { ...e.resources };
-        if (
-          Number.isInteger(patch.people) &&
-          patch.people >= 0 &&
-          patch.people <= 99
-        ) {
+        if (patch.people != null) {
           res.people = patch.people;
           applied.push("志愿者→" + res.people);
           changed = true;
         }
-        if (
-          Number.isInteger(patch.signs) &&
-          patch.signs >= 0 &&
-          patch.signs <= 99
-        ) {
+        if (patch.signs != null) {
           res.signs = patch.signs;
           applied.push("指示牌→" + res.signs);
           changed = true;
         }
-        if (["risk", "coverage", "near", "stable"].includes(patch.strategy)) {
+        if (patch.strategy != null) {
           res.strategy = patch.strategy as Strategy;
           applied.push("策略切换");
           changed = true;
@@ -235,8 +242,7 @@ export async function action(e: EventData, b: any, env: Env, ip: string) {
           ["ban", "ban", "禁用"],
           ["unlock", "normal", "解锁"],
         ] as const) {
-          const pid =
-            typeof patch[key] === "string" ? patch[key].toUpperCase() : "";
+          const pid = patch[key]?.toUpperCase() || "";
           const hit = pid ? e.posts.find((p) => p.id === pid) : undefined;
           if (hit) {
             hit.rule = rule;
