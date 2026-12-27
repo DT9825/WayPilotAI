@@ -252,7 +252,8 @@ export function PlanPanel({ e, act, busy, focus, select, go }: PanelProps) {
 }
 export function Command({ e, act, busy, tab, go, select, notify }: PanelProps) {
   const [input, set] = useState(""),
-    [openChat, setOpenChat] = useState(false);
+    [openChat, setOpenChat] = useState(false),
+    [mobileOpen, setMobileOpen] = useState(false);
   const turns = e.chat || [];
   async function askAI(raw: string) {
     const q = raw.trim();
@@ -262,11 +263,13 @@ export function Command({ e, act, busy, tab, go, select, notify }: PanelProps) {
       go(1);
       notify("可点击右上角“微调入口”更改位置");
       set("");
+      setMobileOpen(false);
       return;
     }
     if (/^(班次|话术|发码|二维码)$/.test(q)) {
       go(3);
       set("");
+      setMobileOpen(false);
       return;
     }
     set("");
@@ -298,82 +301,121 @@ export function Command({ e, act, busy, tab, go, select, notify }: PanelProps) {
       ? "问 AI，哪个路口最容易走错？"
       : "问 AI，少 1 名志愿者怎么排？";
   return (
-    <div className="aiDock">
-      {openChat && turns.length > 0 && (
-        <div className="aiChatCard">
-          <div className="aiChatHead">
-            <span>
-              <Sparkles />
-              引路人 AI 现场指挥顾问（DeepSeek 实时研判）
-            </span>
-            <button
-              className="icon"
-              title="收起对话"
-              onClick={() => setOpenChat(false)}
-            >
-              <X />
-            </button>
-          </div>
-          {turns.slice(-3).map((t, i) => (
-            <div key={i} className="aiTurn">
-              <p className="q">问：{t.q}</p>
-              <p className="a">{t.a}</p>
-              {t.act && <span className="actBadge">已联动执行：{t.act}</span>}
-            </div>
-          ))}
-        </div>
+    <>
+      {mobileOpen && (
+        <div
+          className="aiBackdrop"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
       )}
-      <div className="aiChips">
-        {turns.length > 0 && !openChat && (
-          <button type="button" onClick={() => setOpenChat(true)}>
-            <MessageSquareText />
-            展开 AI 顾问回答（{turns.length}）
-          </button>
-        )}
-        {prompts.map((p, i) => (
-          <button
-            key={p}
-            title={p}
-            aria-label={p}
-            type="button"
-            disabled={busy}
-            onClick={() => askAI(p)}
-          >
-            {
-              (e.multiGate
-                ? ["不同来路选哪扇门", "如何分配迎宾岗", "自驾定位到哪里"]
-                : tab === 1
-                  ? [
-                      "为什么容易走错门",
-                      "哪条来路绕行最远",
-                      e.facts.restriction ? "管制影响" : "哪些站点免设岗",
-                    ]
-                  : ["少一人该保哪岗", "缺口与补救话术", "优先覆盖来路"])[i]
-            }
-          </button>
-        ))}
-      </div>
-      <form
-        className="command"
-        onSubmit={(v) => {
-          v.preventDefault();
-          void askAI(input);
+      <button
+        type="button"
+        className={"aiFab" + (mobileOpen ? " open" : "")}
+        aria-label={
+          mobileOpen ? "收起 AI 现场指挥顾问" : "打开 AI 现场指挥顾问"
+        }
+        aria-expanded={mobileOpen}
+        onClick={() => {
+          setMobileOpen((v) => !v);
+          if (!mobileOpen && turns.length) setOpenChat(true);
         }}
       >
-        <Sparkles />
-        <input
-          aria-label="询问 AI 空间顾问"
-          placeholder={holder}
-          value={input}
-          onChange={(ev) => set(ev.target.value)}
-          onFocus={() => {
-            if (turns.length) setOpenChat(true);
+        {mobileOpen ? <X /> : <Sparkles />}
+        <span>{mobileOpen ? "收起" : "问 AI"}</span>
+        {!mobileOpen && turns.length > 0 && <b>{turns.length}</b>}
+      </button>
+      <div className={"aiDock" + (mobileOpen ? " mobileOpen" : "")}>
+        <div className="aiMobileHead">
+          <span>
+            <Sparkles />
+            引路人 AI 现场指挥顾问
+          </span>
+          <button
+            type="button"
+            className="icon"
+            aria-label="收起 AI 面板"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X />
+          </button>
+        </div>
+        {openChat && turns.length > 0 && (
+          <div className="aiChatCard">
+            <div className="aiChatHead">
+              <span>
+                <Sparkles />
+                引路人 AI 现场指挥顾问（DeepSeek 实时研判）
+              </span>
+              <button
+                className="icon"
+                title="收起对话"
+                onClick={() => setOpenChat(false)}
+              >
+                <X />
+              </button>
+            </div>
+            {turns.slice(-3).map((t, i) => (
+              <div key={i} className="aiTurn">
+                <p className="q">问：{t.q}</p>
+                <p className="a">{t.a}</p>
+                {t.act && <span className="actBadge">已联动执行：{t.act}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="aiChips">
+          {turns.length > 0 && !openChat && (
+            <button type="button" onClick={() => setOpenChat(true)}>
+              <MessageSquareText />
+              展开 AI 顾问回答（{turns.length}）
+            </button>
+          )}
+          {prompts.map((p, i) => (
+            <button
+              key={p}
+              title={p}
+              aria-label={p}
+              type="button"
+              disabled={busy}
+              onClick={() => askAI(p)}
+            >
+              {
+                (e.multiGate
+                  ? ["不同来路选哪扇门", "如何分配迎宾岗", "自驾定位到哪里"]
+                  : tab === 1
+                    ? [
+                        "为什么容易走错门",
+                        "哪条来路绕行最远",
+                        e.facts.restriction ? "管制影响" : "哪些站点免设岗",
+                      ]
+                    : ["少一人该保哪岗", "缺口与补救话术", "优先覆盖来路"])[i]
+              }
+            </button>
+          ))}
+        </div>
+        <form
+          className="command"
+          onSubmit={(v) => {
+            v.preventDefault();
+            void askAI(input);
           }}
-        />
-        <button aria-label="发送指令" disabled={busy || !input.trim()}>
-          {busy ? <LoaderCircle className="spin" /> : <ArrowUp />}
-        </button>
-      </form>
-    </div>
+        >
+          <Sparkles />
+          <input
+            aria-label="询问 AI 空间顾问"
+            placeholder={holder}
+            value={input}
+            onChange={(ev) => set(ev.target.value)}
+            onFocus={() => {
+              if (turns.length) setOpenChat(true);
+            }}
+          />
+          <button aria-label="发送指令" disabled={busy || !input.trim()}>
+            {busy ? <LoaderCircle className="spin" /> : <ArrowUp />}
+          </button>
+        </form>
+      </div>
+    </>
   );
 }

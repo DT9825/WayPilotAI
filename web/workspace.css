@@ -255,6 +255,11 @@
 }
 
 /* Floating DeepSeek AI Advisor Dock */
+.aiFab,
+.aiBackdrop,
+.aiMobileHead {
+  display: none;
+}
 .aiDock {
   position: absolute;
   z-index: 8;
@@ -389,8 +394,139 @@
     padding: 5px 9px;
     font-size: 11.5px;
   }
+  .aiFab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: absolute;
+    z-index: 8;
+    right: 12px;
+    bottom: calc(55% + 12px);
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 99px;
+    border: 1px solid #ffffff38;
+    background: linear-gradient(135deg, #1b4e96, #102139);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow:
+      0 8px 22px #0f203a42,
+      inset 0 1px 0 #ffffff2e;
+    transition:
+      bottom 0.2s ease,
+      transform 0.15s ease;
+  }
+  .aiFab:active {
+    transform: scale(0.96);
+  }
+  .aiFab svg {
+    width: 15px;
+    height: 15px;
+    color: #9ec5ff;
+  }
+  .aiFab b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: #ffda32;
+    color: #0b2240;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .aiFab.open {
+    display: none;
+  }
+  .stage:has(.folded) .aiFab {
+    bottom: 58px;
+  }
+  .aiBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 16;
+    background: #0b16285c;
+    backdrop-filter: blur(2px);
+  }
+  .app .aiDock,
   .aiDock {
     display: none;
+  }
+  .app .aiDock.mobileOpen,
+  .aiDock.mobileOpen {
+    display: flex;
+    position: fixed;
+    z-index: 17;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-height: 78dvh;
+    padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+    background: #fff;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -10px 36px #0b193038;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  .aiMobileHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e9eef5;
+    font-size: 14px;
+    font-weight: 750;
+    color: #102039;
+  }
+  .aiMobileHead span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .aiMobileHead svg {
+    width: 16px;
+    height: 16px;
+    color: #1368ef;
+  }
+  .aiDock.mobileOpen .aiChatCard {
+    max-height: 44dvh;
+    box-shadow: none;
+    border-color: #e4eaf3;
+    background: #f8fafd;
+  }
+  .aiDock.mobileOpen .aiChatHead {
+    display: none;
+  }
+  .aiDock.mobileOpen .aiChips {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .aiDock.mobileOpen .aiChips::-webkit-scrollbar {
+    display: none;
+  }
+  .aiDock.mobileOpen .aiChips button {
+    flex: none;
+    white-space: nowrap;
+    background: #f2f6fc;
+    border-color: #d8e2f0;
+    box-shadow: none;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .aiDock.mobileOpen .command {
+    min-height: 46px;
+    border-color: #cbd8ec;
+    box-shadow: 0 2px 10px #12284a12;
   }
   .navModes {
     grid-template-columns: 1fr;

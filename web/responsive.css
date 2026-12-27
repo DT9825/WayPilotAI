@@ -249,7 +249,6 @@
   .controls button:last-child {
     margin-top: 6px;
   }
-  .command,
   .welcomeMap {
     display: none;
   }
