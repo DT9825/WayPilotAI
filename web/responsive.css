@@ -1,43 +1,388 @@
-@media(max-height:820px) and (min-width:761px){
-:root{--margin:16px;--top:58px;--side:376px}
-.pad{padding:20px 22px}.intro .title{margin-bottom:5px}.intro h2{font-size:22px}.intro .hint{margin-bottom:10px}
-.intro .notice textarea{height:clamp(110px,15vh,130px)}.notice>div{padding:6px 12px}.intro hr{margin:12px 0}.intro .extra{margin-top:6px}.intro .counters{margin:9px 0 14px}.stepper{margin-top:5px}.stepper b{font-size:27px}
-.intro .case{padding:8px 0}.intro .case:last-child{padding-bottom:0}.intro .primary{min-height:44px}.intro .micro{margin-top:6px}
-.foot{padding:12px 22px 16px}
+@media (max-height: 820px) and (min-width: 761px) {
+  :root {
+    --margin: 16px;
+    --top: 58px;
+    --side: 376px;
+  }
+  .pad {
+    padding: 20px 22px;
+  }
+  .intro .title {
+    margin-bottom: 5px;
+  }
+  .intro h2 {
+    font-size: 22px;
+  }
+  .intro .hint {
+    margin-bottom: 10px;
+  }
+  .intro .notice textarea {
+    height: clamp(110px, 15vh, 130px);
+  }
+  .notice > div {
+    padding: 6px 12px;
+  }
+  .intro hr {
+    margin: 12px 0;
+  }
+  .intro .extra {
+    margin-top: 6px;
+  }
+  .intro .counters {
+    margin: 9px 0 14px;
+  }
+  .stepper {
+    margin-top: 5px;
+  }
+  .stepper b {
+    font-size: 27px;
+  }
+  .intro .case {
+    padding: 8px 0;
+  }
+  .intro .case:last-child {
+    padding-bottom: 0;
+  }
+  .intro .primary {
+    min-height: 44px;
+  }
+  .intro .micro {
+    margin-top: 6px;
+  }
+  .foot {
+    padding: 12px 22px 16px;
+  }
 }
-@media(max-width:1140px){.nav nav{gap:12px}.brand span{display:none}.events{margin-left:16px;padding-left:16px;max-width:16vw}.nav{padding:0 17px}.nav .avatar{margin-left:16px}.record span{display:none}:root{--side:365px;--margin:14px}}
-@media(max-width:900px){.avatar{display:none}.nav nav{gap:6px}.nav nav button{font-size:14px}.command{width:298px}.command input{font-size:12px}.legend{padding:10px;gap:5px;font-size:11px}.legend span{width:16px}}
-@media(max-width:760px){
-:root{--side:0px;--top:94px;--margin:10px}
-.nav{height:var(--top);align-content:flex-start;align-items:center;padding:0 15px;flex-wrap:wrap}
-.nav .brand{font-size:16px;height:51px;gap:6px}.nav .brand img{width:27px;height:27px}.events{max-width:48vw;padding-left:12px;margin-left:12px}.events>button{font-size:13px}.events .menu{left:-95px;top:33px}
-.nav nav{order:4;height:43px;width:100%;justify-content:space-between;gap:0}
-.nav nav button{font-size:14px;padding:0 4px}.record{margin-left:auto}.record svg{width:20px;height:20px}
-.panel{top:auto;bottom:0;left:0;width:100%;max-height:55%;border-radius:18px 18px 0 0;box-shadow:0 -2px 19px #14284022}
-.panel:has(.intro),.panel:has(.process){max-height:calc(100% - 68px)}
-.panel.folded{height:46px;overflow:hidden}
-.handle{display:flex;position:sticky;top:0;z-index:7;height:23px;width:100%;background:white;color:var(--muted);border-radius:20px 20px 0 0}.folded .handle{height:46px}
-.pad{padding:8px 18px 18px}.title h2{font-size:21px}.intro .notice textarea{height:117px}.intro .case{padding:9px 0}.foot{padding:8px 18px max(13px,env(safe-area-inset-bottom))}.primary{min-height:44px;font-size:14px}.ribbon{padding:6px 18px;margin-bottom:6px}.title{margin-bottom:10px}
-.intro hr{margin:12px 0}.counters{margin:12px 0 16px}.intro .extra{margin-top:6px}.stepper b{font-size:27px}.stepper button{width:31px;height:31px}
-.mapTop{left:10px;right:10px}.layers>button,.legend{padding:8px 10px;font-size:12px}.controls{top:57px;bottom:auto}.controls button{width:34px;height:34px}.controls button:last-child{margin-top:6px}
-.command,.welcomeMap{display:none}.pickHint{top:65px}.illustration{inset:44px 12px 54% 8px}.stage:has(.folded) .illustration{bottom:40px}
-.phone .brand span{display:inline;font-size:14px}.phone header{height:62px}.phone .brand{gap:6px;font-size:16px}.phone .brand img{width:28px;height:28px}
-.phone h2{font-size:22px}.phone{padding:0 18px 30px}.phone .primary{min-height:49px}.toast{font-size:13px}.qr img{max-width:160px}
-.mapError{top:23%;font-size:13px;width:80%}.amap-logo,.amap-copyright{bottom:55%!important}.stage:has(.folded) .amap-logo,.stage:has(.folded) .amap-copyright{bottom:48px!important}
+@media (max-width: 1140px) {
+  .nav nav {
+    gap: 12px;
+  }
+  .brand span {
+    display: none;
+  }
+  .events {
+    margin-left: 16px;
+    padding-left: 16px;
+    max-width: 16vw;
+  }
+  .nav {
+    padding: 0 17px;
+  }
+  .nav .avatar {
+    margin-left: 16px;
+  }
+  .record span {
+    display: none;
+  }
+  :root {
+    --side: 365px;
+    --margin: 14px;
+  }
 }
-@media(min-width:761px){.amap-logo{left:calc(var(--side) + 2 * var(--margin))!important}.amap-copyright{left:calc(var(--side) + 2 * var(--margin) + 88px)!important;background:rgba(255,255,255,.78);padding:1px 6px;border-radius:4px}}
+@media (max-width: 900px) {
+  .avatar {
+    display: none;
+  }
+  .nav nav {
+    gap: 6px;
+  }
+  .nav nav button {
+    font-size: 14px;
+  }
+  .command {
+    width: 298px;
+  }
+  .command input {
+    font-size: 12px;
+  }
+  .legend {
+    padding: 10px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .legend span {
+    width: 16px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --side: 0px;
+    --top: 94px;
+    --margin: 10px;
+  }
+  .nav {
+    height: var(--top);
+    align-content: flex-start;
+    align-items: center;
+    padding: 0 15px;
+    flex-wrap: wrap;
+  }
+  .nav .brand {
+    font-size: 16px;
+    height: 51px;
+    gap: 6px;
+  }
+  .nav .brand img {
+    width: 27px;
+    height: 27px;
+  }
+  .events {
+    max-width: 48vw;
+    padding-left: 12px;
+    margin-left: 12px;
+  }
+  .events > button {
+    font-size: 13px;
+  }
+  .events .menu {
+    left: -95px;
+    top: 33px;
+  }
+  .nav nav {
+    order: 4;
+    height: 43px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .nav nav button {
+    font-size: 14px;
+    padding: 0 4px;
+  }
+  .record {
+    margin-left: auto;
+  }
+  .record svg {
+    width: 20px;
+    height: 20px;
+  }
+  .panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 55%;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -2px 19px #14284022;
+  }
+  .panel:has(.intro),
+  .panel:has(.process) {
+    max-height: calc(100% - 68px);
+  }
+  .panel.folded {
+    height: 46px;
+    overflow: hidden;
+  }
+  .handle {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    height: 23px;
+    width: 100%;
+    background: white;
+    color: var(--muted);
+    border-radius: 20px 20px 0 0;
+  }
+  .folded .handle {
+    height: 46px;
+  }
+  .pad {
+    padding: 8px 18px 18px;
+  }
+  .title h2 {
+    font-size: 21px;
+  }
+  .intro .notice textarea {
+    height: 117px;
+  }
+  .intro .case {
+    padding: 9px 0;
+  }
+  .foot {
+    padding: 8px 18px max(13px, env(safe-area-inset-bottom));
+  }
+  .primary {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .ribbon {
+    padding: 6px 18px;
+    margin-bottom: 6px;
+  }
+  .title {
+    margin-bottom: 10px;
+  }
+  .intro hr {
+    margin: 12px 0;
+  }
+  .counters {
+    margin: 12px 0 16px;
+  }
+  .intro .extra {
+    margin-top: 6px;
+  }
+  .stepper b {
+    font-size: 27px;
+  }
+  .stepper button {
+    width: 31px;
+    height: 31px;
+  }
+  .mapTop {
+    left: 10px;
+    right: 10px;
+  }
+  .layers > button,
+  .legend {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .controls {
+    top: 57px;
+    bottom: auto;
+  }
+  .controls button {
+    width: 34px;
+    height: 34px;
+  }
+  .controls button:last-child {
+    margin-top: 6px;
+  }
+  .command,
+  .welcomeMap {
+    display: none;
+  }
+  .pickHint {
+    top: 65px;
+  }
+  .illustration {
+    inset: 44px 12px 54% 8px;
+  }
+  .stage:has(.folded) .illustration {
+    bottom: 40px;
+  }
+  .phone .brand span {
+    display: inline;
+    font-size: 14px;
+  }
+  .phone header {
+    height: 62px;
+  }
+  .phone .brand {
+    gap: 6px;
+    font-size: 16px;
+  }
+  .phone .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .phone h2 {
+    font-size: 22px;
+  }
+  .phone {
+    padding: 0 18px 30px;
+  }
+  .phone .primary {
+    min-height: 49px;
+  }
+  .toast {
+    font-size: 13px;
+  }
+  .qr img {
+    max-width: 160px;
+  }
+  .mapError {
+    top: 23%;
+    font-size: 13px;
+    width: 80%;
+  }
+  .amap-logo,
+  .amap-copyright {
+    bottom: 55% !important;
+  }
+  .stage:has(.folded) .amap-logo,
+  .stage:has(.folded) .amap-copyright {
+    bottom: 48px !important;
+  }
+}
+@media (min-width: 761px) {
+  .amap-logo {
+    left: calc(var(--side) + 2 * var(--margin)) !important;
+  }
+  .amap-copyright {
+    left: calc(var(--side) + 2 * var(--margin) + 88px) !important;
+    background: rgba(255, 255, 255, 0.78);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+}
 
-
-:root{font-synthesis:weight}
-@media(min-width:761px){
-.illustration{bottom:77px;right:52px;background:#e9eeeb}
-.sketch{background:#eef0ef}
-.illustration>img{object-fit:fill}
-.intro.pad{padding-top:21px;padding-bottom:18px}
-.intro hr{margin:15px 0}
-.intro .case:last-child{padding-bottom:1px}
-.intro .primary:disabled{opacity:.83}
-.panel:has(.metric) .pad{padding-bottom:7px}
-@media(max-height:820px){.intro hr{margin:11px 0}.panel:has(.metric) .pad{padding-top:16px}.panel:has(.metric) .case{padding:9px 0}.panel:has(.metric) .counters{margin:10px 0}.panel:has(.metric) .seg{margin:10px 0}.metric{margin-top:10px}.changes{margin:7px 0;padding:7px 10px}.bars{margin:8px 0}.panel:has(.metric) .title{margin-bottom:5px}}
+:root {
+  font-synthesis: weight;
 }
-@media(max-width:760px){.amap-logo,.amap-copyright{bottom:56%!important}}
+@media (min-width: 761px) {
+  .illustration {
+    bottom: 77px;
+    right: 52px;
+    background: #e9eeeb;
+  }
+  .sketch {
+    background: #eef0ef;
+  }
+  .illustration > img {
+    object-fit: fill;
+  }
+  .intro.pad {
+    padding-top: 21px;
+    padding-bottom: 18px;
+  }
+  .intro hr {
+    margin: 15px 0;
+  }
+  .intro .case:last-child {
+    padding-bottom: 1px;
+  }
+  .intro .primary:disabled {
+    opacity: 0.83;
+  }
+  .panel:has(.metric) .pad {
+    padding-bottom: 7px;
+  }
+  @media (max-height: 820px) {
+    .intro hr {
+      margin: 11px 0;
+    }
+    .panel:has(.metric) .pad {
+      padding-top: 16px;
+    }
+    .panel:has(.metric) .case {
+      padding: 9px 0;
+    }
+    .panel:has(.metric) .counters {
+      margin: 10px 0;
+    }
+    .panel:has(.metric) .seg {
+      margin: 10px 0;
+    }
+    .metric {
+      margin-top: 10px;
+    }
+    .changes {
+      margin: 7px 0;
+      padding: 7px 10px;
+    }
+    .bars {
+      margin: 8px 0;
+    }
+    .panel:has(.metric) .title {
+      margin-bottom: 5px;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .amap-logo,
+  .amap-copyright {
+    bottom: 56% !important;
+  }
+}

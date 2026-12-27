@@ -51,7 +51,7 @@
 | **高德 MCP Server** | `maps_geo`、`maps_text_search`、`maps_search_detail`、`maps_around_search` | 门址地理编码核准、场地核查、周边地铁/公交候选站点发现 | `worker/amap.ts` |
 | **官方位置服务 Skill** | `amap-lbs-skill` (`walkingRoute`) | 批量获取直达 / 误到 / 纠正三段真实步行折线、距离与秒数 | `worker/vendor/amap.js`、`worker/amap.ts` |
 | **高德 Web 服务 API** | `v3/geocode/geo`、`v5/place/text`、`v5/place/around`、`v3/direction/walking`、`v4/direction/bicycling` | 门址地理编码回退、分类型站点检索、步行缺段回退与共享单车骑行路线规划 | `worker/amap.ts` |
-| **高德地图 JS API 2.0** | `webapi.amap.com/maps?v=2.0` (`amap://styles/light`) + `/_AMapService/*` 安全代理 | 极简高对比度底图、目标门焦点光圈、路线绕行气泡与 P/S 岗位联动 | `web/Map.tsx`、`worker/index.ts` |
+| **高德地图 JS API 2.0** | `webapi.amap.com/maps?v=2.0` (`amap://styles/normal`) + `/_AMapService/*` 安全代理 | 极简高对比度底图、目标门焦点光圈、路线绕行气泡与 P/S 岗位联动 | `web/Map.tsx`、`worker/index.ts` |
 | **高德 URI API** | `https://uri.amap.com/navigation?...&mode=walk\|ride&coordinate=gaode` | 志愿者步行到岗导航、来宾步行/共享单车双模式导航（附网约车落客定位复制） | `web/Cards.tsx` |
 
 ---

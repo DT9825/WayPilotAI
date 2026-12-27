@@ -18,72 +18,77 @@ import {
   UserRound,
   UsersRound,
   Waypoints,
-} from 'lucide-react'
-import { Brand } from './shared'
-import { RouteDemo } from './RouteDemo'
+} from "lucide-react";
+import { Brand } from "./shared";
+import { RouteDemo } from "./RouteDemo";
 
-type Mode = 'history' | 'multigate' | 'example' | 'fixture'
-type Props = { enter: () => void; quick: (mode: Mode) => void; savedCount: number; workspaceId?: string }
+type Mode = "history" | "multigate" | "example" | "fixture";
+type Props = {
+  enter: () => void;
+  quick: (mode: Mode) => void;
+  savedCount: number;
+  workspaceId?: string;
+};
 
 const cases = [
   {
-    mode: 'history',
+    mode: "history",
     Icon: RouteOff,
-    tag: '管制叠加',
-    name: '仲恺研考 × 广州马拉松',
-    text: '指定西南门入校，北门限制通行。检查默认导航落点和临时公交调整。',
-    cue: '单门限行',
-    source: '历史通知 · 实时查图',
+    tag: "管制叠加",
+    name: "仲恺研考 × 广州马拉松",
+    text: "指定西南门入校，北门限制通行。检查默认导航落点和临时公交调整。",
+    cue: "单门限行",
+    source: "历史通知 · 实时查图",
   },
   {
-    mode: 'multigate',
+    mode: "multigate",
     Icon: Split,
-    tag: '多门分流',
-    name: '广工大学城 · 学术年会',
-    text: '通知没有指定校门。从地铁或公交下车，分别走哪个入口更近？',
-    cue: '按来路选门',
-    source: '示例通知 · 实时查图',
+    tag: "多门分流",
+    name: "广工大学城 · 学术年会",
+    text: "通知没有指定校门。从地铁或公交下车，分别走哪个入口更近？",
+    cue: "按来路选门",
+    source: "示例通知 · 实时查图",
   },
   {
-    mode: 'example',
+    mode: "example",
     Icon: Landmark,
-    tag: '校园开放日',
-    name: '中大南校园 · 访客接待',
-    text: '访客仅限从南门进入。核对到场时间、预约凭证和来宾导航卡。',
-    cue: '09:00 前集合',
-    source: '示例通知 · 实时查图',
+    tag: "校园开放日",
+    name: "中大南校园 · 访客接待",
+    text: "访客仅限从南门进入。核对到场时间、预约凭证和来宾导航卡。",
+    cue: "09:00 前集合",
+    source: "示例通知 · 实时查图",
   },
   {
-    mode: 'fixture',
+    mode: "fixture",
     Icon: UsersRound,
-    tag: '临时减员',
-    name: '海岚大学 · 校园创新赛',
-    text: '开场前少了一名志愿者。试试调整人手，比较覆盖缺口和绕行代价。',
-    cue: '3 人 → 2 人',
-    source: '合成演练 · 虚构街区',
+    tag: "临时减员",
+    name: "海岚大学 · 校园创新赛",
+    text: "开场前少了一名志愿者。试试调整人手，比较覆盖缺口和绕行代价。",
+    cue: "3 人 → 2 人",
+    source: "合成演练 · 虚构街区",
   },
-] as const
+] as const;
 
 const roles = [
   {
     Icon: ClipboardList,
-    name: '主办方',
-    title: '掌握全场',
-    text: '对照每条来路的风险，调整人手和指示牌，再核准发布。',
+    name: "主办方",
+    title: "掌握全场",
+    text: "对照每条来路的风险，调整人手和指示牌，再核准发布。",
   },
   {
     Icon: UserRound,
-    name: '志愿者',
-    title: '接收自己的岗位',
-    text: '扫码查看班次、站位和引导话术，抵达后回传到岗状态。',
+    name: "志愿者",
+    title: "接收自己的岗位",
+    text: "扫码查看班次、站位和引导话术，抵达后回传到岗状态。",
   },
   {
     Icon: Navigation,
-    name: '来宾',
-    title: '走对最后一段路',
-    text: '核对入场时间和凭证，打开高德导航。临时换门后，原码可查看更新。',
+    name: "来宾",
+    title: "走对最后一段路",
+    text: "核对入场时间和凭证，打开高德导航。临时换门后，原码可查看更新。",
   },
-]
+];
 
 function SurveyDiagram() {
   return (
@@ -94,11 +99,23 @@ function SurveyDiagram() {
           <path d="M24 56L136 24M92 86L237 48M136 126L238 99" strokeWidth="4" />
         </g>
         <g stroke="#61b7ee" strokeWidth="1.3">
-          <circle cx="133" cy="56" r="49" fill="#5198f6" fillOpacity=".08" strokeDasharray="4 4" />
+          <circle
+            cx="133"
+            cy="56"
+            r="49"
+            fill="#5198f6"
+            fillOpacity=".08"
+            strokeDasharray="4 4"
+          />
           <circle cx="133" cy="56" r="33" strokeOpacity=".36" />
           <circle cx="133" cy="56" r="18" strokeOpacity=".55" />
         </g>
-        <path d="M37 102L83 89L79 72L133 56" stroke="#60a3ff" strokeWidth="4" strokeLinejoin="round" />
+        <path
+          d="M37 102L83 89L79 72L133 56"
+          stroke="#60a3ff"
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
         <g fill="#95c9ff" stroke="#214373">
           <circle cx="37" cy="102" r="6" />
           <circle cx="133" cy="56" r="5" />
@@ -111,7 +128,7 @@ function SurveyDiagram() {
         核对入口
       </span>
     </div>
-  )
+  );
 }
 function PostDiagram() {
   return (
@@ -131,7 +148,7 @@ function PostDiagram() {
         S1
       </span>
     </div>
-  )
+  );
 }
 function How() {
   return (
@@ -161,7 +178,9 @@ function How() {
               <ScanLine />
             </div>
             <h3>用高德核查真实入口</h3>
-            <p>找出周边地铁口、公交站和校门，对照默认导航落点。多门开放时，按来路推荐就近入口。</p>
+            <p>
+              找出周边地铁口、公交站和校门，对照默认导航落点。多门开放时，按来路推荐就近入口。
+            </p>
           </div>
           <SurveyDiagram />
         </li>
@@ -192,7 +211,7 @@ function How() {
         </li>
       </ol>
     </section>
-  )
+  );
 }
 export function Landing({ enter, quick, savedCount, workspaceId }: Props) {
   return (
@@ -206,12 +225,12 @@ export function Landing({ enter, quick, savedCount, workspaceId }: Props) {
         </nav>
         <div className="landRight">
           {savedCount > 0 && (
-            <span className="wsTag" title={'工作区 #' + workspaceId}>
+            <span className="wsTag" title={"工作区 #" + workspaceId}>
               {savedCount} 项已保存
             </span>
           )}
           <button className="homeQuiet" onClick={enter}>
-            {savedCount ? '回到工作台' : '进入工作台'}
+            {savedCount ? "回到工作台" : "进入工作台"}
             <ArrowUpRight />
           </button>
         </div>
@@ -230,11 +249,12 @@ export function Landing({ enter, quick, savedCount, workspaceId }: Props) {
                 也能走对入口。
               </h1>
               <p className="heroLead">
-                粘贴活动通知，引路人 AI 用高德地图核查入口和来路，找出容易走错的分岔口，帮你安排志愿者和指示牌。
+                粘贴活动通知，引路人 AI
+                用高德地图核查入口和来路，找出容易走错的分岔口，帮你安排志愿者和指示牌。
               </p>
               <div className="heroActions">
                 <button className="homePrimary" onClick={enter}>
-                  {savedCount ? '继续指挥调度' : '粘贴活动通知'}
+                  {savedCount ? "继续指挥调度" : "粘贴活动通知"}
                   <ArrowRight />
                 </button>
                 <a className="homeQuiet" href="#cases">
@@ -273,7 +293,12 @@ export function Landing({ enter, quick, savedCount, workspaceId }: Props) {
           </div>
           <div className="caseGrid">
             {cases.map(({ mode, Icon, name, text, cue, tag, source }) => (
-              <button className="sceneCard" key={mode} data-case={mode} onClick={() => quick(mode)}>
+              <button
+                className="sceneCard"
+                key={mode}
+                data-case={mode}
+                onClick={() => quick(mode)}
+              >
                 <span className="caseMeta">
                   <span>
                     <Icon />
@@ -321,5 +346,5 @@ export function Landing({ enter, quick, savedCount, workspaceId }: Props) {
         </button>
       </footer>
     </div>
-  )
+  );
 }

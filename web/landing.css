@@ -1,202 +1,978 @@
 /* WayPilot public introduction */
 .landing {
- --night:#090f1a;--land-line:#9cb7df24;--secondary:#acbbcf;--cyan:#9fcaff;
- --inset:inset 0 1px 0 #ffffff12;--surface:linear-gradient(115deg,#121f31,#0f1a2a);
- background:var(--night);color:#f4f7fc;min-height:100dvh;overflow:hidden;font-variant-numeric:tabular-nums;
+  --night: #090f1a;
+  --land-line: #9cb7df24;
+  --secondary: #acbbcf;
+  --cyan: #9fcaff;
+  --inset: inset 0 1px 0 #ffffff12;
+  --surface: linear-gradient(115deg, #121f31, #0f1a2a);
+  background: var(--night);
+  color: #f4f7fc;
+  min-height: 100dvh;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
 }
-.landWidth {width:min(1240px,88%);margin-inline:auto}
-.landing .brand {color:#f8fbff;gap:9px;font-weight:750}
-.landing .brand span {display:inline;color:#e6edf6;font-weight:600}
-.landing .brand b {color:#e6edf6}
-.landNav,.homeFooter,.landLinks,.landRight,.homePerks,.heroActions,.techLine,.caseMeta,.caseFoot,.caseMeta>span,.roleGrid article>span,.surveyDiagram span,.postDiagram,.postDiagram span,.heroEyebrow,.homePerks span,.routeDemo figcaption,.atlasCaption,.demoSwitch,.stepTop,.sectionTitle {display:flex;align-items:center}
-.landNav,.homeFooter,.sectionTitle,.caseMeta,.caseFoot,.routeDemo figcaption {justify-content:space-between}
-.landNav {min-height:78px;position:relative;gap:26px}
-.landLinks {gap:38px;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
-.landLinks a,.homeFooter>span {color:#aab9cf;font-size:14px;font-weight:500}
-.landLinks a:hover {color:#fff}
-.landRight {gap:18px}
-.landing .wsTag {font-size:12px;color:#a3b4cc}
-.landing .homeQuiet,.homePrimary {min-height:48px;gap:14px;padding:0 23px;border-radius:11px;font-size:15px;white-space:nowrap;transition:box-shadow .2s,background .2s,transform .2s}
-.landing .homeQuiet {background:#ffffff08;box-shadow:var(--inset);border:1px solid #ffffff27;color:#e7edf6}
-.landNav .homeQuiet,.homeFooter .homeQuiet {min-height:39px;padding:0 15px;gap:9px;font-size:13.5px;border-radius:9px}
-.landNav .homeQuiet svg,.homeFooter .homeQuiet svg {width:16px;height:16px}
-.homePrimary {background:#ffda42;color:#101b2b;font-weight:750;box-shadow:inset 0 1px 0 #fff8,0 6px 28px #ffcb2518}
-.homePrimary:hover {background:#ffe36a;box-shadow:0 6px 28px #ffda3226}
-.landing .homeQuiet:hover {background:#ffffff10;border-color:#ffffff4d}
-:is(.homePrimary,.landing .homeQuiet):active {transform:translateY(1px)}
+.landWidth {
+  width: min(1240px, 88%);
+  margin-inline: auto;
+}
+.landing .brand {
+  color: #f8fbff;
+  gap: 9px;
+  font-weight: 750;
+}
+.landing .brand span {
+  display: inline;
+  color: #e6edf6;
+  font-weight: 600;
+}
+.landing .brand b {
+  color: #e6edf6;
+}
+.landNav,
+.homeFooter,
+.landLinks,
+.landRight,
+.homePerks,
+.heroActions,
+.techLine,
+.caseMeta,
+.caseFoot,
+.caseMeta > span,
+.roleGrid article > span,
+.surveyDiagram span,
+.postDiagram,
+.postDiagram span,
+.heroEyebrow,
+.homePerks span,
+.routeDemo figcaption,
+.atlasCaption,
+.demoSwitch,
+.stepTop,
+.sectionTitle {
+  display: flex;
+  align-items: center;
+}
+.landNav,
+.homeFooter,
+.sectionTitle,
+.caseMeta,
+.caseFoot,
+.routeDemo figcaption {
+  justify-content: space-between;
+}
+.landNav {
+  min-height: 78px;
+  position: relative;
+  gap: 26px;
+}
+.landLinks {
+  gap: 38px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.landLinks a,
+.homeFooter > span {
+  color: #aab9cf;
+  font-size: 14px;
+  font-weight: 500;
+}
+.landLinks a:hover {
+  color: #fff;
+}
+.landRight {
+  gap: 18px;
+}
+.landing .wsTag {
+  font-size: 12px;
+  color: #a3b4cc;
+}
+.landing .homeQuiet,
+.homePrimary {
+  min-height: 48px;
+  gap: 14px;
+  padding: 0 23px;
+  border-radius: 11px;
+  font-size: 15px;
+  white-space: nowrap;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+.landing .homeQuiet {
+  background: #ffffff08;
+  box-shadow: var(--inset);
+  border: 1px solid #ffffff27;
+  color: #e7edf6;
+}
+.landNav .homeQuiet,
+.homeFooter .homeQuiet {
+  min-height: 39px;
+  padding: 0 15px;
+  gap: 9px;
+  font-size: 13.5px;
+  border-radius: 9px;
+}
+.landNav .homeQuiet svg,
+.homeFooter .homeQuiet svg {
+  width: 16px;
+  height: 16px;
+}
+.homePrimary {
+  background: #ffda42;
+  color: #101b2b;
+  font-weight: 750;
+  box-shadow:
+    inset 0 1px 0 #fff8,
+    0 6px 28px #ffcb2518;
+}
+.homePrimary:hover {
+  background: #ffe36a;
+  box-shadow: 0 6px 28px #ffda3226;
+}
+.landing .homeQuiet:hover {
+  background: #ffffff10;
+  border-color: #ffffff4d;
+}
+:is(.homePrimary, .landing .homeQuiet):active {
+  transform: translateY(1px);
+}
 .heroFrame {
- border-block:1px solid var(--land-line);position:relative;isolation:isolate;
- background:radial-gradient(ellipse 55% 85% at 75% 48%,#1a3a6c54,transparent),linear-gradient(110deg,#0b1422,#0a1220 75%);
+  border-block: 1px solid var(--land-line);
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 55% 85% at 75% 48%, #1a3a6c54, transparent),
+    linear-gradient(110deg, #0b1422, #0a1220 75%);
 }
-.heroFrame:before {content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#a1c4ff0b 1px,transparent 1px),linear-gradient(90deg,#a1c4ff0b 1px,transparent 1px);background-size:48px 48px;background-position:center;mask-image:linear-gradient(90deg,#0009,#000 62%,#000b)}
-.hero {display:grid;grid-template-columns:.89fr 1.11fr;align-items:center;gap:clamp(38px,4vw,72px);padding-block:clamp(60px,6vw,100px)}
-.heroCopy {min-width:0}
-.heroEyebrow {gap:9px;font-size:14px;font-weight:600;letter-spacing:.12em;color:#a7cdff;margin-bottom:22px}
-.heroEyebrow svg {width:19px;height:19px}
-.hero h1 {font-size:clamp(36px,4.23vw,61px);font-weight:800;letter-spacing:-.04em;line-height:1.26;margin:0;color:#f7faff;white-space:nowrap;text-wrap:balance}
-.heroLead {color:#b2c1d5;font-weight:400;max-width:29em;font-size:clamp(15px,1.19vw,17px);line-height:1.9;margin:24px 0 0;text-wrap:pretty}
-.heroActions {gap:14px;margin-top:33px}
-.homePerks {gap:21px;margin-top:20px}
-.homePerks span {gap:5px;font-size:12.5px;color:#94a8c2}
-.homePerks svg {width:14px;height:14px;stroke-width:2.25;color:#9dc6f8}
-.heroVisual {position:relative;min-width:0}
-.heroVisual:before {content:'';position:absolute;z-index:-1;inset:-24% -23%;background:radial-gradient(ellipse at 52% 47%,#3773ce30,transparent 68%);pointer-events:none}
-.heroVisual>i {position:absolute;width:13px;height:13px;display:block;background:linear-gradient(#8fafd78c 0 0) 50%/100% 1px no-repeat,linear-gradient(#8fafd78c 0 0) 50%/1px 100% no-repeat}
-.heroVisual>i:nth-child(odd){left:-15px}.heroVisual>i:nth-child(even){right:-15px}
-.heroVisual>i:nth-child(-n+2){top:-15px}.heroVisual>i:nth-child(n+3){bottom:-15px}
-.routeDemo {position:relative;border-radius:21px;overflow:hidden;margin:0;background:#111e30;box-shadow:0 28px 52px #02070f47,0 0 0 6px #ffffff03;border:1px solid #c4dcff3b}
-.routeDemo:after {content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 #ffffff2a}
-.atlas {position:relative}
-.atlasCaption {position:absolute;top:5%;left:3.4%;gap:7px;background:#0a1526c9;border:1px solid #e2efff29;box-shadow:var(--inset);font-size:13px;line-height:20px;font-weight:600;padding:7px 11px;border-radius:9px;backdrop-filter:blur(10px)}
-.atlasCaption svg {color:#afd2fc;width:16px;height:16px}
-.atlasCaption span {margin-left:3px;border-left:1px solid #ffffff34;padding-left:10px;line-height:14px;color:#a0b6d2;font-size:11.5px;font-weight:400}
-.district {width:100%;height:auto;display:block;user-select:none}
-.riskBranch,.riskDestination,.goodBranch,.goodDestination {transition:opacity .25s ease}
-.routeDemo:not(.compareRisk) .riskBranch {opacity:.85}
-.routeDemo.compareRisk .goodBranch,.routeDemo.compareRisk .goodDestination {opacity:.38}
-.routeDemo figcaption {min-height:62px;background:#0e1a2b;padding:11px 18px;gap:8px;border-top:1px solid var(--land-line)}
-.routeDemo figcaption>span {color:#a8b9cf;font-size:12.5px;line-height:1.5;text-align:right}
-.demoSwitch {gap:4px;flex-shrink:0}
-.demoSwitch button {font-size:12.5px;white-space:nowrap;padding:7px 10px;border:1px solid transparent;color:#9daec6;border-radius:8px}
-.demoSwitch button:is(:hover,[aria-pressed=true]) {border-color:var(--land-line);color:white;background:#ffffff0a}
-.demoSwitch i {width:22px;height:0;border-top:3px solid #3a93ff}
-.demoSwitch button+button i {border-top:3px dashed #ff805e}
-.homeSection {padding-block:76px;scroll-margin-top:0}
-.homeSection+.homeSection {border-top:1px solid var(--land-line)}
-.sectionTitle {align-items:flex-end;margin-bottom:30px;gap:14px}
-.landKicker {font-size:13px;font-weight:600;color:#99bff1;letter-spacing:.12em;display:flex;align-items:center;gap:10px;margin-bottom:11px}
-.landKicker:before {content:'';width:21px;height:2px;background:#83aeec}
-.landing h2 {font-size:clamp(24px,2.45vw,35px);letter-spacing:-.035em;line-height:1.4;font-weight:720;text-wrap:balance;display:block}
-.landing h3 {font-size:20px;letter-spacing:-.025em;line-height:1.45}
-.techLine {font-size:13px;letter-spacing:.015em;color:#91a4bf;gap:12px;margin-bottom:5px;white-space:nowrap}
-.techLine i {width:4px;height:4px;background:#6283ab;border-radius:50%}
-.stepGrid,.caseGrid,.roleGrid {display:grid;gap:16px}
-.stepGrid {grid-template-columns:repeat(12,minmax(0,1fr));list-style:none;margin:0;padding:0}
-.stepGrid li,.sceneCard,.roleGrid {background:var(--surface);box-shadow:inset 0 1px 0 #ffffff15;border:1px solid #c1daff1c;border-radius:17px;position:relative;overflow:hidden}
-.stepGrid li {grid-column:span 4;padding:28px}
-.stepGrid li:nth-child(3) {grid-column:span 3}
-.stepGrid .surveyStep {grid-column:span 8;display:grid;grid-template-columns:1fr 38%;gap:25px;background:radial-gradient(ellipse at 78% 80%,#16427a52,transparent 68%),var(--surface)}
-.stepGrid .planStep {grid-column:span 5;background:radial-gradient(ellipse at 95% 70%,#17494252,transparent 80%),var(--surface)}
-.stepGrid p,.roleGrid p,.caseExplain {font-size:14px;line-height:1.8;color:var(--secondary);margin:9px 0 0}
-.stepTop {margin-bottom:21px;gap:11px}
-.stepTop svg {color:#bbd4f4;width:20px;height:20px;stroke-width:1.75}
-.stepTop b {display:inline-block;padding:4px 9px;border:1px solid #b5d7ff29;font:600 12px/1.2 Consolas,monospace;color:#9cbfec;letter-spacing:.05em;border-radius:7px;background:#8eb4ff0d}
-.surveyDiagram {position:relative;align-self:center}
-.surveyDiagram>svg {width:100%;height:auto;display:block}
-.surveyDiagram span {position:absolute;right:5%;bottom:11%;border-radius:8px;box-shadow:var(--inset);font-size:12px;gap:6px;padding:6px 10px;color:#d4ebff;border:1px solid #73a2e864;background:#163968}
-.surveyDiagram span svg {width:15px;height:15px}
-.postDiagram {margin-top:20px}
-.postDiagram i {width:26px;height:1px;background:#659e9f77}
-.postDiagram span {color:#b5ece0;background:#16424177;border:1px solid #74ccc13b;border-radius:20px;font:600 13px/1 Consolas,monospace;gap:7px;padding:6px 12px;box-shadow:var(--inset)}
-.postDiagram span:last-child {border-radius:7px;border-color:#b6c9eb3b;background:#142a47;color:#cee4ff}
-.postDiagram svg {width:15px;height:15px}
-.caseGrid {grid-template-columns:1fr 1fr}
-.sceneCard {--accent:#ffad94;display:flex;flex-direction:column;text-align:left;align-items:stretch;justify-content:flex-start;gap:0;padding:27px 30px;background:radial-gradient(ellipse at 15% -10%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 66%),#0f1929;transition:transform .23s,box-shadow .23s,border-color .23s}
-.sceneCard[data-case=multigate] {--accent:#8ddcca}
-.sceneCard[data-case=example] {--accent:#93c5fb}
-.sceneCard[data-case=fixture] {--accent:#c5b3ff}
-.sceneCard:hover {transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 44%,transparent);box-shadow:var(--inset),0 8px 36px color-mix(in srgb,var(--accent) 5%,transparent)}
-.caseMeta {margin-bottom:24px}
-.caseMeta>span {gap:7px;font-weight:600;color:var(--accent);font-size:12.5px;padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 14%,transparent)}
-.caseMeta svg {width:16px;height:16px}
-.caseMeta b {font-family:Consolas,"Microsoft YaHei",sans-serif;letter-spacing:.04em;font-size:12px;color:#b4c1d3;font-weight:500}
-.sceneCard strong {font-size:21px;letter-spacing:-.02em}
-.caseExplain {margin-bottom:22px;font-weight:400}
-.caseFoot {margin-top:auto;color:#93a7c1;font-size:12.5px;border-top:1px solid var(--land-line);padding-top:16px}
-.caseFoot svg {transition:transform .2s;color:var(--accent)}
-.sceneCard:hover .caseFoot svg {transform:translate(2px,-2px)}
-.roleGrid {grid-template-columns:repeat(3,1fr);padding:32px;gap:0}
-.roleGrid article {padding:0 32px;border-left:1px solid var(--land-line)}
-.roleGrid article:first-child {padding-left:0;border-left:0}
-.roleGrid article:last-child {padding-right:0}
-.roleGrid article>span {color:#a6c9f7;gap:7px;margin-bottom:17px}
-.roleGrid h3 {font-size:18px}
-.homeFooter {border-top:1px solid var(--land-line);padding-block:30px 44px;gap:15px}
-.homeFooter>span {font-size:12px;color:#889db8}
-@media(max-width:1120px) {
- .landWidth {width:91%}
- .hero {gap:30px;grid-template-columns:.9fr 1.1fr}
- .hero h1 {font-size:4.45vw}
- .heroActions {margin-top:24px}
- .heroLead {margin-top:19px;line-height:1.75}
- .homePerks {margin-top:16px}
- .heroEyebrow {margin-bottom:16px}
- .routeDemo figcaption {padding:9px 10px;min-height:51px}
- .demoSwitch button,.routeDemo figcaption>span {font-size:11.5px}
- .demoSwitch button {padding:6px}
- .landLinks {gap:25px}
- .stepGrid li,.sceneCard {padding:23px}
- .postDiagram i {width:16px}
- .postDiagram span {padding:5px 9px}
- .roleGrid,.roleGrid article {padding:24px}
- .roleGrid article {padding-block:0}
+.heroFrame:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(#a1c4ff0b 1px, transparent 1px),
+    linear-gradient(90deg, #a1c4ff0b 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+  mask-image: linear-gradient(90deg, #0009, #000 62%, #000b);
 }
-@media(max-width:960px){
- .landLinks {display:none}
- .landing .wsTag {display:none}
- .routeDemo figcaption>span {display:none}
- .routeDemo figcaption {justify-content:center}
- .heroActions .homeQuiet,.heroActions .homePrimary {padding:0 15px;font-size:14px;gap:10px}
- .stepGrid li:nth-child(3),.stepGrid .planStep {grid-column:span 4}
- .stepGrid .surveyStep {grid-template-columns:1fr 33%;gap:12px}
- .stepGrid li {padding:21px}
- .postDiagram span {font-size:11px;padding:5px 7px;gap:3px}
- .postDiagram i {width:11px}
- .homeSection {padding-block:57px}
+.hero {
+  display: grid;
+  grid-template-columns: 0.89fr 1.11fr;
+  align-items: center;
+  gap: clamp(38px, 4vw, 72px);
+  padding-block: clamp(60px, 6vw, 100px);
 }
-@media(max-width:760px){
- .landWidth {width:calc(100% - 40px);max-width:580px}
- .landNav {min-height:64px;gap:10px}
- .landing .brand {font-size:16px;gap:6px}
- .landing .brand span {font-size:13.5px}
- .landing .brand img {width:28px;height:28px}
- .landNav .homeQuiet,.homeFooter .homeQuiet {min-height:34px;padding:0 10px;gap:6px;font-size:12.5px}
- .hero {padding:41px 0 48px;grid-template-columns:1fr;gap:42px}
- .hero h1 {font-size:clamp(32px,10.15vw,51px)}
- .heroLead {font-size:15px;line-height:1.8;margin-top:15px;max-width:100%}
- .heroEyebrow {font-size:12.5px;margin-bottom:13px}
- .heroActions {gap:11px;margin-top:23px}
- .heroActions .homeQuiet,.heroActions .homePrimary {flex:1;padding:0 8px;min-height:45px;gap:7px}
- .heroActions .homePrimary {flex:1.22}
- .homePerks {margin-top:15px;gap:18px}
- .homePerks span {font-size:12px}
- .heroVisual>i {width:10px;height:10px}
- .heroVisual>i:nth-child(odd){left:-9px}.heroVisual>i:nth-child(even){right:-9px}
- .heroVisual>i:nth-child(-n+2){top:-9px}.heroVisual>i:nth-child(n+3){bottom:-9px}
- .routeDemo {border-radius:15px}
- .atlasCaption {font-size:11px;gap:5px;padding:3px 7px;border-radius:7px;line-height:16px}
- .atlasCaption span {padding-left:6px;margin-left:2px;font-size:10px}
- .atlasCaption svg {width:13px;height:13px}
- .routeDemo figcaption {min-height:43px;padding:5px 10px}
- .demoSwitch {gap:10px}
- .demoSwitch button {padding:5px 13px;font-size:12px}
- .sectionTitle {margin-bottom:22px}
- .techLine {display:none}
- .stepGrid,.caseGrid,.roleGrid {grid-template-columns:1fr;gap:12px}
- .stepGrid li,.stepGrid .surveyStep,.stepGrid .planStep,.stepGrid li:nth-child(3) {grid-column:auto;display:block}
- .stepGrid li,.sceneCard,.roleGrid {padding:21px 22px;border-radius:14px}
- .surveyDiagram {display:none}
- .stepGrid li .stepTop {margin:0 11px 0 0;display:inline-flex;vertical-align:middle}
- .stepTop svg {display:none}
- .stepGrid h3 {font-size:16px;display:inline;vertical-align:middle}
- .sceneCard strong {font-size:18px}
- .caseMeta {margin-bottom:16px}
- .caseExplain {margin-bottom:17px}
- .homeSection {padding-block:43px}
- .landKicker {margin-bottom:6px}
- .roleGrid article {border-left:none;border-top:1px solid var(--land-line);padding:18px 0 6px}
- .roleGrid article:first-child {border-top:none;padding-top:0}
- .roleGrid article>span {margin-bottom:8px;font-size:13px}
- .homeFooter {flex-wrap:wrap;padding-block:22px 32px}
- .homeFooter>span {width:100%;order:3}
+.heroCopy {
+  min-width: 0;
 }
-@media(max-width:360px) {
- .landing .brand span {display:none}
- .landWidth {width:calc(100% - 32px)}
- .stepGrid li {padding:18px}
- .stepGrid h3 {font-size:15px}
- .heroActions button,.heroActions a {font-size:13px}
+.heroEyebrow {
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #a7cdff;
+  margin-bottom: 22px;
 }
-@media(prefers-reduced-motion:reduce){
- .landing * {transition:none!important}
+.heroEyebrow svg {
+  width: 19px;
+  height: 19px;
+}
+.hero h1 {
+  font-size: clamp(36px, 4.23vw, 61px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.26;
+  margin: 0;
+  color: #f7faff;
+  white-space: nowrap;
+  text-wrap: balance;
+}
+.heroLead {
+  color: #b2c1d5;
+  font-weight: 400;
+  max-width: 29em;
+  font-size: clamp(15px, 1.19vw, 17px);
+  line-height: 1.9;
+  margin: 24px 0 0;
+  text-wrap: pretty;
+}
+.heroActions {
+  gap: 14px;
+  margin-top: 33px;
+}
+.homePerks {
+  gap: 21px;
+  margin-top: 20px;
+}
+.homePerks span {
+  gap: 5px;
+  font-size: 12.5px;
+  color: #94a8c2;
+}
+.homePerks svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.25;
+  color: #9dc6f8;
+}
+.heroVisual {
+  position: relative;
+  min-width: 0;
+}
+.heroVisual:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24% -23%;
+  background: radial-gradient(ellipse at 52% 47%, #3773ce30, transparent 68%);
+  pointer-events: none;
+}
+.heroVisual > i {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  display: block;
+  background:
+    linear-gradient(#8fafd78c 0 0) 50%/100% 1px no-repeat,
+    linear-gradient(#8fafd78c 0 0) 50%/1px 100% no-repeat;
+}
+.heroVisual > i:nth-child(odd) {
+  left: -15px;
+}
+.heroVisual > i:nth-child(even) {
+  right: -15px;
+}
+.heroVisual > i:nth-child(-n + 2) {
+  top: -15px;
+}
+.heroVisual > i:nth-child(n + 3) {
+  bottom: -15px;
+}
+.routeDemo {
+  position: relative;
+  border-radius: 21px;
+  overflow: hidden;
+  margin: 0;
+  background: #111e30;
+  box-shadow:
+    0 28px 52px #02070f47,
+    0 0 0 6px #ffffff03;
+  border: 1px solid #c4dcff3b;
+}
+.routeDemo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 #ffffff2a;
+}
+.atlas {
+  position: relative;
+}
+.atlasCaption {
+  position: absolute;
+  top: 5%;
+  left: 3.4%;
+  gap: 7px;
+  background: #0a1526c9;
+  border: 1px solid #e2efff29;
+  box-shadow: var(--inset);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 9px;
+  backdrop-filter: blur(10px);
+}
+.atlasCaption svg {
+  color: #afd2fc;
+  width: 16px;
+  height: 16px;
+}
+.atlasCaption span {
+  margin-left: 3px;
+  border-left: 1px solid #ffffff34;
+  padding-left: 10px;
+  line-height: 14px;
+  color: #a0b6d2;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.district {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+.riskBranch,
+.riskDestination,
+.goodBranch,
+.goodDestination {
+  transition: opacity 0.25s ease;
+}
+.routeDemo:not(.compareRisk) .riskBranch {
+  opacity: 0.85;
+}
+.routeDemo.compareRisk .goodBranch,
+.routeDemo.compareRisk .goodDestination {
+  opacity: 0.38;
+}
+.routeDemo figcaption {
+  min-height: 62px;
+  background: #0e1a2b;
+  padding: 11px 18px;
+  gap: 8px;
+  border-top: 1px solid var(--land-line);
+}
+.routeDemo figcaption > span {
+  color: #a8b9cf;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: right;
+}
+.demoSwitch {
+  gap: 4px;
+  flex-shrink: 0;
+}
+.demoSwitch button {
+  font-size: 12.5px;
+  white-space: nowrap;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  color: #9daec6;
+  border-radius: 8px;
+}
+.demoSwitch button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--land-line);
+  color: white;
+  background: #ffffff0a;
+}
+.demoSwitch i {
+  width: 22px;
+  height: 0;
+  border-top: 3px solid #3a93ff;
+}
+.demoSwitch button + button i {
+  border-top: 3px dashed #ff805e;
+}
+.homeSection {
+  padding-block: 76px;
+  scroll-margin-top: 0;
+}
+.homeSection + .homeSection {
+  border-top: 1px solid var(--land-line);
+}
+.sectionTitle {
+  align-items: flex-end;
+  margin-bottom: 30px;
+  gap: 14px;
+}
+.landKicker {
+  font-size: 13px;
+  font-weight: 600;
+  color: #99bff1;
+  letter-spacing: 0.12em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+.landKicker:before {
+  content: "";
+  width: 21px;
+  height: 2px;
+  background: #83aeec;
+}
+.landing h2 {
+  font-size: clamp(24px, 2.45vw, 35px);
+  letter-spacing: -0.035em;
+  line-height: 1.4;
+  font-weight: 720;
+  text-wrap: balance;
+  display: block;
+}
+.landing h3 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+}
+.techLine {
+  font-size: 13px;
+  letter-spacing: 0.015em;
+  color: #91a4bf;
+  gap: 12px;
+  margin-bottom: 5px;
+  white-space: nowrap;
+}
+.techLine i {
+  width: 4px;
+  height: 4px;
+  background: #6283ab;
+  border-radius: 50%;
+}
+.stepGrid,
+.caseGrid,
+.roleGrid {
+  display: grid;
+  gap: 16px;
+}
+.stepGrid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stepGrid li,
+.sceneCard,
+.roleGrid {
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 #ffffff15;
+  border: 1px solid #c1daff1c;
+  border-radius: 17px;
+  position: relative;
+  overflow: hidden;
+}
+.stepGrid li {
+  grid-column: span 4;
+  padding: 28px;
+}
+.stepGrid li:nth-child(3) {
+  grid-column: span 3;
+}
+.stepGrid .surveyStep {
+  grid-column: span 8;
+  display: grid;
+  grid-template-columns: 1fr 38%;
+  gap: 25px;
+  background:
+    radial-gradient(ellipse at 78% 80%, #16427a52, transparent 68%),
+    var(--surface);
+}
+.stepGrid .planStep {
+  grid-column: span 5;
+  background:
+    radial-gradient(ellipse at 95% 70%, #17494252, transparent 80%),
+    var(--surface);
+}
+.stepGrid p,
+.roleGrid p,
+.caseExplain {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--secondary);
+  margin: 9px 0 0;
+}
+.stepTop {
+  margin-bottom: 21px;
+  gap: 11px;
+}
+.stepTop svg {
+  color: #bbd4f4;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+.stepTop b {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid #b5d7ff29;
+  font:
+    600 12px/1.2 Consolas,
+    monospace;
+  color: #9cbfec;
+  letter-spacing: 0.05em;
+  border-radius: 7px;
+  background: #8eb4ff0d;
+}
+.surveyDiagram {
+  position: relative;
+  align-self: center;
+}
+.surveyDiagram > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.surveyDiagram span {
+  position: absolute;
+  right: 5%;
+  bottom: 11%;
+  border-radius: 8px;
+  box-shadow: var(--inset);
+  font-size: 12px;
+  gap: 6px;
+  padding: 6px 10px;
+  color: #d4ebff;
+  border: 1px solid #73a2e864;
+  background: #163968;
+}
+.surveyDiagram span svg {
+  width: 15px;
+  height: 15px;
+}
+.postDiagram {
+  margin-top: 20px;
+}
+.postDiagram i {
+  width: 26px;
+  height: 1px;
+  background: #659e9f77;
+}
+.postDiagram span {
+  color: #b5ece0;
+  background: #16424177;
+  border: 1px solid #74ccc13b;
+  border-radius: 20px;
+  font:
+    600 13px/1 Consolas,
+    monospace;
+  gap: 7px;
+  padding: 6px 12px;
+  box-shadow: var(--inset);
+}
+.postDiagram span:last-child {
+  border-radius: 7px;
+  border-color: #b6c9eb3b;
+  background: #142a47;
+  color: #cee4ff;
+}
+.postDiagram svg {
+  width: 15px;
+  height: 15px;
+}
+.caseGrid {
+  grid-template-columns: 1fr 1fr;
+}
+.sceneCard {
+  --accent: #ffad94;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 27px 30px;
+  background:
+    radial-gradient(
+      ellipse at 15% -10%,
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent 66%
+    ),
+    #0f1929;
+  transition:
+    transform 0.23s,
+    box-shadow 0.23s,
+    border-color 0.23s;
+}
+.sceneCard[data-case="multigate"] {
+  --accent: #8ddcca;
+}
+.sceneCard[data-case="example"] {
+  --accent: #93c5fb;
+}
+.sceneCard[data-case="fixture"] {
+  --accent: #c5b3ff;
+}
+.sceneCard:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+  box-shadow:
+    var(--inset),
+    0 8px 36px color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.caseMeta {
+  margin-bottom: 24px;
+}
+.caseMeta > span {
+  gap: 7px;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.caseMeta svg {
+  width: 16px;
+  height: 16px;
+}
+.caseMeta b {
+  font-family: Consolas, "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.04em;
+  font-size: 12px;
+  color: #b4c1d3;
+  font-weight: 500;
+}
+.sceneCard strong {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.caseExplain {
+  margin-bottom: 22px;
+  font-weight: 400;
+}
+.caseFoot {
+  margin-top: auto;
+  color: #93a7c1;
+  font-size: 12.5px;
+  border-top: 1px solid var(--land-line);
+  padding-top: 16px;
+}
+.caseFoot svg {
+  transition: transform 0.2s;
+  color: var(--accent);
+}
+.sceneCard:hover .caseFoot svg {
+  transform: translate(2px, -2px);
+}
+.roleGrid {
+  grid-template-columns: repeat(3, 1fr);
+  padding: 32px;
+  gap: 0;
+}
+.roleGrid article {
+  padding: 0 32px;
+  border-left: 1px solid var(--land-line);
+}
+.roleGrid article:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.roleGrid article:last-child {
+  padding-right: 0;
+}
+.roleGrid article > span {
+  color: #a6c9f7;
+  gap: 7px;
+  margin-bottom: 17px;
+}
+.roleGrid h3 {
+  font-size: 18px;
+}
+.homeFooter {
+  border-top: 1px solid var(--land-line);
+  padding-block: 30px 44px;
+  gap: 15px;
+}
+.homeFooter > span {
+  font-size: 12px;
+  color: #889db8;
+}
+@media (max-width: 1120px) {
+  .landWidth {
+    width: 91%;
+  }
+  .hero {
+    gap: 30px;
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+  .hero h1 {
+    font-size: 4.45vw;
+  }
+  .heroActions {
+    margin-top: 24px;
+  }
+  .heroLead {
+    margin-top: 19px;
+    line-height: 1.75;
+  }
+  .homePerks {
+    margin-top: 16px;
+  }
+  .heroEyebrow {
+    margin-bottom: 16px;
+  }
+  .routeDemo figcaption {
+    padding: 9px 10px;
+    min-height: 51px;
+  }
+  .demoSwitch button,
+  .routeDemo figcaption > span {
+    font-size: 11.5px;
+  }
+  .demoSwitch button {
+    padding: 6px;
+  }
+  .landLinks {
+    gap: 25px;
+  }
+  .stepGrid li,
+  .sceneCard {
+    padding: 23px;
+  }
+  .postDiagram i {
+    width: 16px;
+  }
+  .postDiagram span {
+    padding: 5px 9px;
+  }
+  .roleGrid,
+  .roleGrid article {
+    padding: 24px;
+  }
+  .roleGrid article {
+    padding-block: 0;
+  }
+}
+@media (max-width: 960px) {
+  .landLinks {
+    display: none;
+  }
+  .landing .wsTag {
+    display: none;
+  }
+  .routeDemo figcaption > span {
+    display: none;
+  }
+  .routeDemo figcaption {
+    justify-content: center;
+  }
+  .heroActions .homeQuiet,
+  .heroActions .homePrimary {
+    padding: 0 15px;
+    font-size: 14px;
+    gap: 10px;
+  }
+  .stepGrid li:nth-child(3),
+  .stepGrid .planStep {
+    grid-column: span 4;
+  }
+  .stepGrid .surveyStep {
+    grid-template-columns: 1fr 33%;
+    gap: 12px;
+  }
+  .stepGrid li {
+    padding: 21px;
+  }
+  .postDiagram span {
+    font-size: 11px;
+    padding: 5px 7px;
+    gap: 3px;
+  }
+  .postDiagram i {
+    width: 11px;
+  }
+  .homeSection {
+    padding-block: 57px;
+  }
+}
+@media (max-width: 760px) {
+  .landWidth {
+    width: calc(100% - 40px);
+    max-width: 580px;
+  }
+  .landNav {
+    min-height: 64px;
+    gap: 10px;
+  }
+  .landing .brand {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .landing .brand span {
+    font-size: 13.5px;
+  }
+  .landing .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .landNav .homeQuiet,
+  .homeFooter .homeQuiet {
+    min-height: 34px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .hero {
+    padding: 41px 0 48px;
+    grid-template-columns: 1fr;
+    gap: 42px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 10.15vw, 51px);
+  }
+  .heroLead {
+    font-size: 15px;
+    line-height: 1.8;
+    margin-top: 15px;
+    max-width: 100%;
+  }
+  .heroEyebrow {
+    font-size: 12.5px;
+    margin-bottom: 13px;
+  }
+  .heroActions {
+    gap: 11px;
+    margin-top: 23px;
+  }
+  .heroActions .homeQuiet,
+  .heroActions .homePrimary {
+    flex: 1;
+    padding: 0 8px;
+    min-height: 45px;
+    gap: 7px;
+  }
+  .heroActions .homePrimary {
+    flex: 1.22;
+  }
+  .homePerks {
+    margin-top: 15px;
+    gap: 18px;
+  }
+  .homePerks span {
+    font-size: 12px;
+  }
+  .heroVisual > i {
+    width: 10px;
+    height: 10px;
+  }
+  .heroVisual > i:nth-child(odd) {
+    left: -9px;
+  }
+  .heroVisual > i:nth-child(even) {
+    right: -9px;
+  }
+  .heroVisual > i:nth-child(-n + 2) {
+    top: -9px;
+  }
+  .heroVisual > i:nth-child(n + 3) {
+    bottom: -9px;
+  }
+  .routeDemo {
+    border-radius: 15px;
+  }
+  .atlasCaption {
+    font-size: 11px;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    line-height: 16px;
+  }
+  .atlasCaption span {
+    padding-left: 6px;
+    margin-left: 2px;
+    font-size: 10px;
+  }
+  .atlasCaption svg {
+    width: 13px;
+    height: 13px;
+  }
+  .routeDemo figcaption {
+    min-height: 43px;
+    padding: 5px 10px;
+  }
+  .demoSwitch {
+    gap: 10px;
+  }
+  .demoSwitch button {
+    padding: 5px 13px;
+    font-size: 12px;
+  }
+  .sectionTitle {
+    margin-bottom: 22px;
+  }
+  .techLine {
+    display: none;
+  }
+  .stepGrid,
+  .caseGrid,
+  .roleGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .stepGrid li,
+  .stepGrid .surveyStep,
+  .stepGrid .planStep,
+  .stepGrid li:nth-child(3) {
+    grid-column: auto;
+    display: block;
+  }
+  .stepGrid li,
+  .sceneCard,
+  .roleGrid {
+    padding: 21px 22px;
+    border-radius: 14px;
+  }
+  .surveyDiagram {
+    display: none;
+  }
+  .stepGrid li .stepTop {
+    margin: 0 11px 0 0;
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  .stepTop svg {
+    display: none;
+  }
+  .stepGrid h3 {
+    font-size: 16px;
+    display: inline;
+    vertical-align: middle;
+  }
+  .sceneCard strong {
+    font-size: 18px;
+  }
+  .caseMeta {
+    margin-bottom: 16px;
+  }
+  .caseExplain {
+    margin-bottom: 17px;
+  }
+  .homeSection {
+    padding-block: 43px;
+  }
+  .landKicker {
+    margin-bottom: 6px;
+  }
+  .roleGrid article {
+    border-left: none;
+    border-top: 1px solid var(--land-line);
+    padding: 18px 0 6px;
+  }
+  .roleGrid article:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+  .roleGrid article > span {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .homeFooter {
+    flex-wrap: wrap;
+    padding-block: 22px 32px;
+  }
+  .homeFooter > span {
+    width: 100%;
+    order: 3;
+  }
+}
+@media (max-width: 360px) {
+  .landing .brand span {
+    display: none;
+  }
+  .landWidth {
+    width: calc(100% - 32px);
+  }
+  .stepGrid li {
+    padding: 18px;
+  }
+  .stepGrid h3 {
+    font-size: 15px;
+  }
+  .heroActions button,
+  .heroActions a {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing * {
+    transition: none !important;
+  }
 }
