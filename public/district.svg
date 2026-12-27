@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900" preserveAspectRatio="none">
+<defs>
+<pattern id="blocks" width="165" height="151" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
+<rect width="165" height="151" fill="#eeefed"/><path d="M0 146H165M160 0V150M86 0V150M0 72H165" stroke="#fff" stroke-width="8"/>
+<path d="M6 13H61V26H6ZM6 32H28V64H6ZM40 42H78V64H40ZM92 8H120V63H92ZM128 8H149V38H128ZM8 80H76V108H8ZM12 118H70V135H12ZM94 86H142V104H94ZM105 118H134V139H105Z" fill="#e0e3e2"/><path d="M135 47H152V67H135ZM65 7H78V29H65Z" fill="#cce7c4"/></pattern>
+<pattern id="campus" width="112" height="88" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)"><rect width="112" height="88" fill="#cce7ce"/><path d="M7 10H83V27H7ZM12 43H92V63H12Z" fill="#edeee5"/><path d="M0 80H112M100 0V88" stroke="#fbfcf7" stroke-width="6"/></pattern>
+<g id="roads" fill="none" stroke-linejoin="round">
+<path d="M-20 454L275 396 616 333 880 300 1150 192M-30 655L352 594 638 504 858 567 1130 818M-40 821L330 720 682 702 1050 581M678 950L682 702 660 504 616 333 594 189 570 0M215 930L330 720 352 594 275 396 125-30M480 942L467 727 461 566 412 369 380 210 332-20M901 930L815 688 858 567 880 300 913 153 1000-40M753-70L713 227 755 318 795 490 1108 393M-10 313L206 261 594 189 913 153 1100 85"/>
+<path d="M0 120L154 66 368 85 580 42M33 870L164 644 112 429 95 257M0 535L332 459 640 425 865 418 1134 303M394 900L435 777 645 759 855 734 1080 585M0 730L350 645 650 585 935 652 1100 887M580 900L560 528 495 332 473 169M729 915L712 637 796 490M912 411L1039 645 1138 713M156 861L397 790 654 803 892 785"/>
+</g>
+</defs>
+<rect width="1100" height="900" fill="url(#blocks)"/>
+<path fill="url(#campus)" d="M138-20L214 260 594 189 925 147 998-10Z"/>
+<path fill="#c6e8c2" d="M1115 380L864 572 974 911H1130ZM-20 460L145 421 183 628-10 674Z"/>
+<path d="M1144-50C1050 271 1103 348 992 470S1103 699 1047 927" fill="none" stroke="#c1e4bb" stroke-width="118"/>
+<path d="M1144-50C1050 271 1103 348 992 470S1103 699 1047 927" fill="none" stroke="#a9daf0" stroke-width="82"/>
+<use href="#roads" stroke="#dfdfda" stroke-width="17"/><use href="#roads" stroke="white" stroke-width="14"/>
+<ellipse cx="750" cy="77" rx="86" ry="48" fill="#a5d6a9" stroke="#e9ceb2" stroke-width="12"/>
+<g font-family="Microsoft YaHei,sans-serif" fill="#778387" font-size="15" text-anchor="middle"><text x="505" y="112" font-size="26" font-weight="bold" fill="#4d8d60" letter-spacing="8">海岚大学</text><text x="745" y="81">体育场</text><text x="852" y="230">创新楼</text><text x="349" y="347" transform="rotate(-10 349 347)">海　岚　路</text><text x="532" y="466">云海书店</text><text x="795" y="400">校友中心</text><text x="140" y="525">西街公园</text><text x="400" y="688">海岚广场</text><text x="732" y="633">东市场</text><text x="450" y="851">南街</text><text x="668" y="418" transform="rotate(75 668 418)">清　荣　路</text><text x="1008" y="302" fill="#4e96bc" transform="rotate(-65 1008 302)">滨 河</text></g>
+</svg>

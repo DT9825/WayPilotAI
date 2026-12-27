@@ -1,0 +1,13 @@
+CREATE TABLE events(
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, revision INTEGER NOT NULL, data TEXT NOT NULL,
+ created INTEGER NOT NULL, updated INTEGER NOT NULL, lease INTEGER DEFAULT 0 NOT NULL
+);
+CREATE INDEX by_owner ON events(owner,updated);
+CREATE TABLE changes(event TEXT NOT NULL, revision INTEGER NOT NULL, time INTEGER NOT NULL, kind TEXT NOT NULL,
+ request TEXT NOT NULL, digest TEXT NOT NULL, snapshot TEXT, PRIMARY KEY(event,revision), UNIQUE(event,request));
+CREATE TABLE receipts(event TEXT NOT NULL, grant TEXT NOT NULL, version INTEGER NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL,
+ PRIMARY KEY(event,grant,version,kind));
+CREATE TABLE quota(id TEXT PRIMARY KEY, count INTEGER NOT NULL);
+CREATE TABLE usage(id TEXT PRIMARY KEY, time INTEGER NOT NULL, reserved INTEGER NOT NULL, settled INTEGER);
+CREATE TABLE settings(id TEXT PRIMARY KEY, val TEXT NOT NULL);
+

@@ -1,0 +1,6 @@
+{
+ "name":"waypilot-ai-e4ba83a",
+ "pages_build_output_dir":"./out",
+ "compatibility_date":"2026-12-01",
+ "services":[{"binding":"WAYPILOT","service":"waypilot-ai-e4ba83a"}]
+}

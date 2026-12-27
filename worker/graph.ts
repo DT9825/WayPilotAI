@@ -1,0 +1,81 @@
+import {Annotation,StateGraph,START,END} from '@langchain/langgraph'
+import {type EventData,type Place,selected} from '../domain/model'
+import {candidates,meters} from '../domain/space'
+import {solve} from '../domain/solver'
+import {parse} from './ai'
+import {Amap} from './amap'
+import {check,Problem,record,type Env,uid} from './common'
+export const moving=['parse','gates','survey','routes','solve']
+export function compute(e:EventData){
+ e.solution=solve(e.posts,e.routes,e.resources,e.staff?.state==='active'&&e.staff.gateVersion===e.gateVersion?e.staff.plan?.ids:[])
+ record(e,'精确枚举',e.solution.error||e.solution.count+' 个可行组合 · '+(selected(e)?.ids.join('、')||'暂未选岗'))
+}
+export function reset(e:EventData){
+ e.routes=[];e.posts=[];e.origins=[];e.options=[];e.solution={plans:{},count:0,error:'',limited:false}
+ delete e.lastPlan;delete e.approved
+}
+export function choose(e:EventData,g:Place,w?:Place){
+ check(g&&(!w||meters(g.xy,w.xy)>15),'指定入口和误到点应至少相隔 15 米')
+ reset(e);e.gate=g;e.wrong=w;e.gateVersion++;e.phase='survey';e.issue=''
+ e.facts.gate=g.name;e.facts.wrong=w?.name||''
+ record(e,'入口定位',g.name+' · '+g.xy.join(',')+' · '+g.source+(w?' / 对照 '+w.name:' / 仅直达'))
+}
+const Schema=Annotation.Root({event:Annotation<EventData>(),env:Annotation<Env>(),resume:Annotation<{gate:Place,wrong?:Place}|undefined>(),confirm:Annotation<boolean>()})
+type State=typeof Schema.State
+async function activity({event:e,env}:State){
+ await parse(e,env);e.phase='gates'
+ return {event:e}
+}
+async function locate({event:e,env}:State){
+ e.gates=await new Amap(e,env).gates()
+ const exact=(s:string)=>e.gates.filter(g=>s&&g.source==='高德门址'&&g.name.replace(/[()（） -]/g,'').endsWith(s)&&g.name.replace(/[()（） -]/g,'').includes(e.facts.campus.replace(/[()（） -]/g,'')))
+ const matched=exact(e.facts.gate),wrong=exact(e.facts.wrong)
+ if(matched.length===1&&(!e.facts.wrong||wrong.length===1)&&e.gates.length>1&&wrong.length===1)choose(e,matched[0],wrong[0])
+ else{e.phase='choose';e.issue||='请确认指定入口，选择有依据的误到点后可对比绕行。';record(e,'人工核查','暂停等待选门 · '+e.gates.length+' 处候选')}
+ return {event:e}
+}
+async function investigate({event:e,env}:State){
+ const map=new Amap(e,env)
+ if(e.phase==='survey')await map.survey()
+ else await map.nextRoute()
+ e.phase=e.routes.length<e.origins.length?'routes':'solve'
+ return {event:e}
+}
+function plan({event:e}:State){
+ e.posts=candidates(e.routes)
+ compute(e);e.phase='review'
+ return {event:e}
+}
+function human({event:e,resume,confirm}:State){
+ if(resume){check(e.phase==='choose','暂停点已过期',409);choose(e,resume.gate,resume.wrong)}
+ else if(confirm){
+ check(e.gate&&e.phase==='review','请先完成空间核查')
+ for(const field of ['title','arrival','where','audience','credential','checkin'] as const)check(e.facts[field].trim(),'请补齐活动、身份、到场时间地点、凭证和签到说明')
+ e.approved={at:Date.now(),revision:e.revision}
+ record(e,'人工确认','组长核准入口、时间、身份及公开信息')
+ }
+ return {event:e}
+}
+// One bounded external stage per invocation. D1 owns the durable cursor, never process memory.
+const graph=new StateGraph(Schema)
+ .addNode('interpret',activity).addNode('locate',locate).addNode('investigate',investigate).addNode('allocate',plan).addNode('human',human)
+ .addConditionalEdges(START,(s:State)=>s.resume||s.confirm?'human':s.event.phase==='parse'?'interpret':s.event.phase==='gates'?'locate':s.event.phase==='solve'?'allocate':'investigate')
+ .addEdge('interpret',END).addEdge('locate',END)
+ .addConditionalEdges('investigate',(s:State)=>s.event.phase==='solve'?'allocate':END)
+ .addEdge('allocate',END).addEdge('human',END).compile()
+export async function run(e:EventData,env:Env,resume?:State['resume'],confirm=false){
+ check(resume||confirm||moving.includes(e.phase),'该分析已暂停或完成',409)
+ try{
+ const outcome=await graph.invoke({event:e,env,resume,confirm},{configurable:{thread_id:e.id+':'+e.run}})
+ Object.assign(e,outcome.event)
+ }catch(err){
+ if(resume||confirm)throw err
+ e.issue=err instanceof Problem?err.message:'分析中断，可手动补充或重试当前步骤。'
+ record(e,'运行中断',e.issue,Date.now(),false)
+ e.phase='failed'
+ }
+}
+export function reroute(e:EventData){
+ reset(e);e.run=uid();e.phase='gates';delete e.gate;delete e.wrong;e.gates=[];e.issue=''
+}
+
