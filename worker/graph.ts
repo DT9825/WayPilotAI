@@ -1,13 +1,14 @@
 import {Annotation,StateGraph,START,END} from '@langchain/langgraph'
 import {type EventData,type Place,selected} from '../domain/model'
-import {candidates,meters} from '../domain/space'
+import {buildInsights,candidates,coord,meters} from '../domain/space'
 import {solve} from '../domain/solver'
-import {parse} from './ai'
-import {Amap} from './amap'
+import {parse,resolveGates} from './ai'
+import {Amap,dirConsistent} from './amap'
 import {check,Problem,record,type Env,uid} from './common'
 export const moving=['parse','gates','survey','routes','solve']
 export function compute(e:EventData){
  e.solution=solve(e.posts,e.routes,e.resources,e.staff?.state==='active'&&e.staff.gateVersion===e.gateVersion?e.staff.plan?.ids:[])
+ e.insight=buildInsights(e)
  record(e,'精确枚举',e.solution.error||e.solution.count+' 个可行组合 · '+(selected(e)?.ids.join('、')||'暂未选岗'))
 }
 export function reset(e:EventData){
@@ -28,10 +29,35 @@ async function activity({event:e,env}:State){
 }
 async function locate({event:e,env}:State){
  e.gates=await new Amap(e,env).gates()
- const exact=(s:string)=>e.gates.filter(g=>s&&g.source==='高德门址'&&g.name.replace(/[()（） -]/g,'').endsWith(s)&&g.name.replace(/[()（） -]/g,'').includes(e.facts.campus.replace(/[()（） -]/g,'')))
- const matched=exact(e.facts.gate),wrong=exact(e.facts.wrong)
- if(matched.length===1&&(!e.facts.wrong||wrong.length===1)&&e.gates.length>1&&wrong.length===1)choose(e,matched[0],wrong[0])
- else{e.phase='choose';e.issue||='请确认指定入口，选择有依据的误到点后可对比绕行。';record(e,'人工核查','暂停等待选门 · '+e.gates.length+' 处候选')}
+ const center=coord(e.amend),norm=(s:string)=>s.replace(/[()（） ·\-—]/g,'')
+ const findGate=(want:string)=>{
+ if(!want)return undefined
+ const w=norm(want)
+ const real=e.gates.filter(g=>!/车场/.test(g.source)&&dirConsistent(want,g.xy,center))
+ return real.find(g=>g.source.includes('高德门址')&&(norm(g.name).endsWith(w)||norm(g.name).includes(w)))
+  ??real.find(g=>/门旁地标/.test(g.source)&&norm(g.name).includes(w))
+ }
+ let target=findGate(e.facts.gate)
+ let wrong=e.facts.wrong?findGate(e.facts.wrong):undefined
+ const defaultNav=e.gates.find(g=>g.source.includes('高德默认导航落点'))
+ if(target&&!wrong&&defaultNav&&meters(target.xy,defaultNav.xy)>180&&(!e.facts.wrong||dirConsistent(e.facts.wrong,defaultNav.xy,center))){
+ wrong=e.facts.wrong?{...defaultNav,name:e.facts.campus+' · '+e.facts.wrong+'（高德默认导航落点）'}:defaultNav
+ }
+ if(!target&&e.gates.length>0&&e.facts.gate){
+ const aiPick=await resolveGates(e,env)
+ if(aiPick.gate&&dirConsistent(e.facts.gate,aiPick.gate.xy,center)){
+ target=aiPick.gate
+ if(aiPick.wrong&&meters(target.xy,aiPick.wrong.xy)>120&&(!e.facts.wrong||dirConsistent(e.facts.wrong,aiPick.wrong.xy,center)))wrong=aiPick.wrong
+ else if(!wrong&&defaultNav&&meters(target.xy,defaultNav.xy)>180)wrong=defaultNav
+ }
+ }
+ if(target&&(!wrong||meters(target.xy,wrong.xy)>15)){
+ choose(e,target,wrong)
+ }else{
+ e.phase='choose'
+ e.issue||='通知未指明唯一门名或存在同名候选，请核对入口位置（后续也可随时微调）。'
+ record(e,'人工核查','暂停等待选门 · '+e.gates.length+' 处候选')
+ }
  return {event:e}
 }
 async function investigate({event:e,env}:State){

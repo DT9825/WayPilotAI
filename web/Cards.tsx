@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import QRCode from 'qrcode'
-import {ArrowUpRight,CheckCircle2,Download,ExternalLink,Flag,MapPinned,Navigation,RotateCw,SquareArrowOutUpRight,UserRound} from 'lucide-react'
-import {makeSpeech,originNames,selected,type View,type Release,type Channel,type Card,type Task} from '../domain/model'
+import {ArrowUpRight,Bike,CheckCircle2,Download,ExternalLink,Flag,Footprints,MapPinned,Navigation,RotateCw} from 'lucide-react'
+import {makeSpeech,originNames,postRole,selected,type View,type Channel,type Card} from '../domain/model'
 import {api,Badge,Brand,CheckRow,CopyButton,FieldInput,Next,showDate,Title,type PanelProps} from './shared'
 import {remedy} from './Plan'
 function QR({link,name}:{link:string,name:string}){
@@ -53,7 +53,7 @@ export function Cards({e,act,go,busy,notify,select,channel:c,setChannel:set}:Pan
  <Title>任务卡与导航码</Title>
  <div className="seg tabs">{(['guest','staff'] as const).map(k=><button key={k} className={k===c?'on':''} onClick={()=>{set(k);approve(false)}}>{channelLabel[k]}</button>)}</div>
  {e[c]&&<Published e={e} c={c} act={act}/>}
- {e.mode==='history'&&<p className="alert">历史案例仅作方法复核，不支持发布与导航。</p>}
+ {e.mode==='history'&&<div className="sandboxBanner">🧪 <strong>历史案例开放 30 分钟限时体验码</strong>：发布后可用手机真实扫码体验来宾导航、志愿者接单回执与换门更新（系统自动限制 30 分钟有效期，避免与真实考务混淆）。</div>}
  {e.mode==='fixture'&&<p className="alert">合成训练码仅演练交接，不提供外部导航。</p>}
  <div className="row"><h3>待发布预览</h3><button className="link" onClick={()=>go(0)}>编辑通知</button></div>
  <h4>{f.title}</h4>
@@ -70,7 +70,7 @@ export function Cards({e,act,go,busy,notify,select,channel:c,setChannel:set}:Pan
  if(names.length!==humans.length||names.length!==new Set(names).size)return notify('人数应与选中的人岗数一致，且不能重名')
  assign(assignments.map((a,i)=>({...a,name:names[i]})))}}>按顺序分配</button></details>
  {humans.map((p,i)=><section className="assignment" key={p.id}>
- <h4><Badge id={p.id}/>{p.name}</h4><p>{originNames(e,p.origins)} · {p.facing}</p>
+ <h4><Badge id={p.id}/>{p.name}<span className="roleTag">{postRole(p.id)}</span></h4><p>{originNames(e,p.origins)} · {p.facing}</p>
  <FieldInput label="志愿者姓名或编号" value={assignments[i]?.name||''} onChange={name=>update(i,{name})}/>
  <FieldInput area label="现场引导话术" value={assignments[i]?.speech||''} onChange={speech=>update(i,{speech})}/>
  </section>)}</>}
@@ -82,7 +82,7 @@ export function Cards({e,act,go,busy,notify,select,channel:c,setChannel:set}:Pan
  {e[c==='staff'?'guest':'staff']?.state==='active'&&e[c==='staff'?'guest':'staff']?.gateVersion!==e.gateVersion&&<p className="alert">新门发布后，旧门的另一类卡片将暂停。请另行通知已出发人员。</p>}
  <CheckRow checked={approved} onChange={approve}>我已确认入口开放、人员资格、到场要求及本次发布内容</CheckRow>
  {(e.guest?.state==='active'||e.staff?.state==='active')&&<button className="danger" onClick={()=>{if(confirm('确认立即暂停所有旧门指引？'))act('pause',{channel:'both'})}}>入口关闭 · 暂停全部导航</button>}
- </div><div className="foot"><Next busy={busy} disabled={!approved||e.mode==='history'||c==='staff'&&(!reviewed||!!missing.length||!chosen.length)} onClick={release}>{e[c]?'更新':'发布'}{channelLabel[c]}码</Next></div></>
+ </div><div className="foot"><Next busy={busy} disabled={!approved||c==='staff'&&(!reviewed||!!missing.length||!chosen.length)} onClick={release}>{e[c]?'更新':'发布'}{e.mode==='history'?' 30 分钟体验':''}{channelLabel[c]}码</Next></div></>
 }
 export function MobileCard({token,task}:{token:string,task:boolean}){
  const [data,set]=useState<Card>(),[error,fail]=useState(''),[busy,wait]=useState(false),[changed,alertChange]=useState(false)
@@ -104,23 +104,32 @@ export function MobileCard({token,task}:{token:string,task:boolean}){
  const id=setInterval(check,25000)
  return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',check);window.removeEventListener('pageshow',check)}
  },[token,task])
- async function navigate(){
+ async function navigate(navMode:'walk'|'ride'='walk'){
  wait(true);const v=await read();wait(false)
  if(!v||v.training||changed||v.version!==data?.version)return
  const p=v.task?.post||v.gate
- location.assign('https://uri.amap.com/navigation?to='+p.xy.join(',')+','+encodeURIComponent(p.name.replaceAll(',','，'))+'&mode=walk&coordinate=gaode&callnative=1&src=WayPilotAI')
+ location.assign('https://uri.amap.com/navigation?to='+p.xy.join(',')+','+encodeURIComponent(p.name.replaceAll(',','，'))+'&mode='+navMode+'&coordinate=gaode&callnative=1&src=WayPilotAI')
  }
  const t=data?.task,f=data?.info,p=t?.post||data?.gate
  return <main className="phone"><header><Brand/><small>{task?'个人任务卡':'来宾导航卡'}</small></header>
  {!data||!f||!p?<div className="state"><Flag/><h2>{error||'正在核验最新版本'}</h2><button className="light" onClick={()=>read()}><RotateCw/>重新核验</button></div>:<>
  {data.training&&<p className="alert">合成演练 · 不可用于现场导航</p>}
- <p className="row"><small>{task?t?.name:f.audience} · v{data.version}</small><small>{showDate(data.at)} 更新</small></p>
+ {data.sandbox&&<div className="sandboxBanner">⏱️ 历史案例 30 分钟体验卡 · 仅供系统功能演练，非当日考务指引</div>}
+ <p className="row"><small>{task?t?.name+' · 志愿者人岗':f.audience} · v{data.version}</small><small>{showDate(data.at)} 更新</small></p>
  <h2>{f.title}</h2>
  {changed&&<div className="alert">入口或任务已更新，请核对后再出发。<button className="link" onClick={()=>alertChange(false)}>已核对最新版本</button></div>}
- {t&&<div className="postTitle"><b>{t.post.id}</b><div>{t.shift}<p>{t.from}</p></div></div>}
- <div className="destination"><Navigation/><div><small>{t?'我的站位':'请从此处进入'}</small>{p.name}</div></div>
+ {t&&<div className="postTitle"><b>{t.post.id}</b><div>{t.shift}<p>负责来向：{t.from}</p></div></div>}
+ <div className="destination"><Navigation/><div><small>{t?'我的值守站位':'请认准指定入口'}</small>{p.name}</div></div>
  {t?<><h3>{t.post.facing}</h3><p>{t.speech}</p><p>应急联络　{t.contact}</p></>:<dl>{[['场地',f.campus],['到场时间',f.arrival],['到场地点',f.where],['入场凭证',f.credential],['签到说明',f.checkin],['其他要求',f.tips]].map(([k,v])=>v&&<div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
- {!data.training&&<><p className="tiny">确认终点 · {p.xy.map(x=>x.toFixed(6)).join(', ')}</p><Next busy={busy} disabled={changed} onClick={navigate}>打开高德步行导航至{t?'岗位':'入口'}</Next><CopyButton label="复制位置" text={f.campus+' '+p.name+' '+p.xy.join(',')}/></>}
+ {!data.training&&<>
+  <p className="tiny">高德核准终点坐标 · {p.xy.map(x=>x.toFixed(6)).join(', ')}</p>
+  {t?<Next busy={busy} disabled={changed} onClick={()=>navigate('walk')}>打开高德步行导航至岗位</Next>:<div className="navModes">
+   <button className="primary" disabled={busy||changed} onClick={()=>navigate('walk')}><Footprints/>高德步行导航</button>
+   <button className="primary alt" disabled={busy||changed} onClick={()=>navigate('ride')}><Bike/>共享单车导航</button>
+  </div>}
+  {!t&&<div className="carTip">🚗 自驾 / 网约车请直接定位「{p.name}」，勿仅搜校区全称</div>}
+  <CopyButton label="复制精确入口名称与坐标" text={f.campus+' '+p.name+' '+p.xy.join(',')}/>
+ </>}
  {t&&<button className="primary" disabled={busy||!!data.receipts?.arrived||changed} onClick={async()=>{wait(true);await read(data.receipts?.received?'arrived':'received');wait(false)}}><CheckCircle2/>{data.receipts?.arrived?'已确认到岗':data.receipts?.received?'我已到岗':'确认接收任务'}</button>}
  <p className="micro">有效至 {showDate(data.expires)}（北京时间）</p>
  </>}</main>

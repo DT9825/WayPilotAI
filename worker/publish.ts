@@ -16,12 +16,12 @@ async function token(e:EventData,nonce:string,secret:string){
  return Array.from(new Uint8Array(sig)).map(n=>n.toString(16).padStart(2,'0')).join('')
 }
 export async function publish(e:EventData,b:z.infer<typeof publication>,db:D1Database){
- check(e.mode!=='history','历史回放不支持发布')
  check(e.approved?.revision===e.revision&&e.gate&&e.gateVersion===b.gateVersion,'请核准当前入口及通知版本')
- check(b.expires>Date.now()&&b.expires<Date.now()+90*86400000,'有效期需在未来 90 天内')
+ const effectiveExpires=e.mode==='history'?Math.min(b.expires>Date.now()?b.expires:Date.now()+30*60000,Date.now()+30*60000):b.expires
+ check(effectiveExpires>Date.now()&&effectiveExpires<Date.now()+90*86400000,'有效期需在未来 90 天内')
  const c=b.channel,prior=e[c],other=c==='guest'?e.staff:e.guest
  const {title,audience,arrival,where,credential,checkin,tips,campus}=e.facts
- const release:Release={at:Date.now(),expires:b.expires,version:(prior?.version??0)+1,state:'active',gate:e.gate,gateVersion:e.gateVersion,info:{title,audience,arrival,where,credential,checkin,tips,campus}}
+ const release:Release={at:Date.now(),expires:effectiveExpires,version:(prior?.version??0)+1,state:'active',gate:e.gate,gateVersion:e.gateVersion,info:{title,audience,arrival,where,credential,checkin,tips,campus}}
  if(c==='staff'){
  const plan=selected(e)
  check(plan&&plan.ids.length&&!e.solution.error,'没有可执行的岗位组合')
@@ -44,8 +44,8 @@ export async function publish(e:EventData,b:z.infer<typeof publication>,db:D1Dat
  }
  }else if(prior?.state==='revoked')e.guestId=uid()
  if(other?.state==='active'&&other.gateVersion!==e.gateVersion)other.state='paused'
- e[c]=release;e.expires=b.expires
- record(e,'发布 '+(c==='guest'?'来宾':'内部')+' v'+release.version,'入口版本 '+e.gateVersion)
+ e[c]=release;e.expires=effectiveExpires
+ record(e,'发布 '+(c==='guest'?'来宾':'内部')+' v'+release.version,(e.mode==='history'?'30分钟沙盒体验 · ':'')+'入口版本 '+e.gateVersion)
 }
 export function active(r?:Release){
  check(r&&r.state==='active'&&r.expires>Date.now(),!r?'链接无效':r.state==='paused'?'指引已暂停，请联系主办方':r.state==='revoked'?'该链接已撤回':'活动已结束',410)
@@ -58,7 +58,7 @@ export async function receipts(db:D1Database,e:EventData,t:Task){
 export async function card(db:D1Database,e:EventData,c:Channel,auth:string):Promise<Card>{
  const release=active(e[c])
  const {version,gate,info,at,expires}=release
- const view:Card={version,gate,info,at,expires,training:e.mode!=='live',changed:release.gateVersion>1}
+ const view:Card={version,gate,info,at,expires,training:e.mode==='fixture',sandbox:e.mode==='history',travel:e.travel||'walk',changed:release.gateVersion>1}
  if(c==='guest'){check(auth===e.guestId,'无效的来宾链接',403)}
  else{
  const h=await digest(auth),t=release.tasks?.find(t=>t.hash===h)

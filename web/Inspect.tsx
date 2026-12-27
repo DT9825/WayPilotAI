@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
-import {ChevronRight,CornerUpRight,MapPin,MapPinned,Plus,RefreshCw,Route as RouteIcon,Shuffle} from 'lucide-react'
-import {minute,originNames,selected,type View,type XY,type Place,type Post,type Route} from '../domain/model'
+import {Bike,ChevronRight,Footprints,MapPin,MapPinned,Plus,RefreshCw,Route as RouteIcon,Shuffle,Sparkles} from 'lucide-react'
+import {distText,minute,postRole,travelLabel,type View,type XY,type Place,type Post,type Route} from '../domain/model'
 import {coord} from '../domain/space'
 import {Title,FieldInput,CheckRow,Next,Badge,showDate,type PanelProps} from './shared'
 export type Highlight=(x?:XY[])=>void
@@ -13,8 +13,8 @@ export function Gate({e,act,busy,pick,focus,select,go,back,highlight}:PanelProps
  const [gate,setGate]=useState(back?'':e.facts.gate),[wrong,setWrong]=useState(back?e.gate?.name||'':e.facts.wrong)
  const [target,aim]=useState(0)
  const choose=(p:Place)=>{
- if(!target){setG(mapPoint(p.xy));if(!gate)setGate(p.name);aim(1)}
- else{setW(mapPoint(p.xy));if(!wrong)setWrong(p.name)}
+ if(!target){setG(mapPoint(p.xy));setGate(p.name);aim(1)}
+ else{setW(mapPoint(p.xy));setWrong(p.name)}
  }
  useEffect(()=>{highlight([coord(g),coord(w)] as XY[]);return ()=>highlight(undefined)},[g,w])
  useEffect(()=>{if(focus.startsWith('gate:')){const p=e.gates[Number(focus.split(':')[1])];if(p)choose(p);select('')}},[focus])
@@ -38,9 +38,9 @@ function Evidence({r}:{r:Route}){
  return <section className="proof">
  <div className="row"><strong>{r.origin.name}</strong><small>{r.origin.source}</small></div>
  <p className="tiny">{r.origin.source==='合成算例'?r.origin.address+' · 步行来向对照':r.origin.address+' · '+r.origin.xy.join(', ')}</p>
- <div className="cost">若误到另一入口 <b>{r.extra===null?'待核':'+'+minute(r.extra)}</b></div>
- {[r.direct,r.via,r.fix].map((l,i)=>l&&<details key={i}><summary>{['起点 → 指定入口','起点 → 误到点','误到点 → 指定入口'][i]}<strong>{minute(l.s)}</strong></summary><p>{l.source} · {l.s??'—'} 秒 · {l.m??'—'} 米 · {l.path.length} 个折点</p><small>{l.reason} {showDate(l.time)}</small></details>)}
- {r.extra!==null&&<p className="tiny">{r.via?.s} + {r.fix?.s} − {r.direct.s} = {r.extra} 秒</p>}
+ <div className="cost">若误到另一入口 <b>{r.extra===null?'待核':'+'+minute(r.extra)}</b>{r.extraM!=null&&r.extraM>0&&<small>多绕行路程 +{distText(r.extraM)}（直达 {distText(r.direct.m)}）</small>}</div>
+ {[r.direct,r.via,r.fix].map((l,i)=>l&&<details key={i}><summary>{['起点 → 指定入口','起点 → 误到点','误到点 → 指定入口'][i]}<strong>{minute(l.s)}{l.m!=null?' · '+distText(l.m):''}</strong></summary><p>{l.source} · {l.s??'—'} 秒 · {l.m??'—'} 米 · {l.path.length} 个折点</p><small>{l.reason} {showDate(l.time)}</small></details>)}
+ {r.extra!==null&&<p className="tiny">耗时差：{r.via?.s} + {r.fix?.s} − {r.direct.s} = +{r.extra} 秒{r.extraM!=null?' · 路程差 +'+r.extraM+' 米':''}</p>}
  {r.reason&&<p className="alert">{r.reason}</p>}
  </section>
 }
@@ -70,21 +70,30 @@ export function Inspect(props:PanelProps&{highlight:Highlight}){
  const routes=e.routes.filter(r=>r.origin.id===focus||post?.origins.includes(r.origin.id))
  if(gate||e.phase==='choose')return <Gate {...props} back={gate?()=>setGate(false):undefined}/>
  if(post||routes.length||focus==='new')return <><div className="pad" key={focus}>
- <Title back={()=>select('')}>{post?<><Badge id={post.id}/>{post.name}</>:focus==='new'?'补充岗位':'来路详情'}</Title>
+ <Title back={()=>select('')}>{post?<><Badge id={post.id}/>{post.name}<span className={'roleTag'+(post.id.startsWith('S')?' sign':'')}>{postRole(post.id)}</span></>:focus==='new'?'补充岗位':'来路详情'}</Title>
  {routes.map(r=><Evidence key={r.origin.id} r={r}/>)}
  {(post||focus==='new')&&<EditPost {...props} post={post}/>}
- {!post&&focus!=='new'&&e.posts.filter(p=>p.origins.includes(focus)).map(p=><button key={p.id} className="case" onClick={()=>select(p.id)}><Badge id={p.id}/>{p.name}<ChevronRight/></button>)}
+ {!post&&focus!=='new'&&e.posts.filter(p=>p.origins.includes(focus)).map(p=><button key={p.id} className="case" onClick={()=>select(p.id)}><Badge id={p.id}/><div><strong>{p.name}</strong><small>{postRole(p.id)} · {p.facing}</small></div><ChevronRight/></button>)}
  </div><div className="foot"><Next onClick={()=>go(2)}>查看布岗推演</Next></div></>
+ const mode=e.travel||'walk'
  return <><div className="pad">
- <Title badge={live?<button className="link" onClick={()=>setGate(true)}><Shuffle/>换门</button>:null}>路口核查</Title>
- <div className="lead"><MapPinned/><div><strong>{e.gate?.name}</strong><p>{e.wrong?'误到假设 · '+e.wrong.name:'未设置误到点'}</p></div></div>
- {e.facts.restriction&&<p className="alert">{e.facts.restriction}</p>}
- <h3>候选岗位 · {e.posts.length}</h3><p className="hint">逐岗检查路口朝向、可见性和安全站位。</p>
- {e.posts.map(p=><button className="case" key={p.id} onClick={()=>select(p.id)}><Badge id={p.id}/><div><strong>{p.name}</strong><small>{p.verified?'已核验':'待现场核验'} · {p.facing} {p.rule==='lock'?' · 必守':p.rule==='ban'?' · 禁用':''}</small></div><ChevronRight/></button>)}
+ <Title badge={live?<button className="link" onClick={()=>setGate(true)}><Shuffle/>微调入口</button>:null}>路口核查</Title>
+ <div className="lead"><MapPinned/><div><strong>✅ 指定：{e.gate?.name}</strong><p>{e.wrong?'⛔ 易误入对照：'+e.wrong.name:'未设置误到对照点'}</p></div></div>
+ {live&&<div className="travelBar">
+  <div className="seg">
+   <button disabled={busy} className={mode==='walk'?'on':''} onClick={()=>act('travel',{travel:'walk'})}><Footprints/>步行路线</button>
+   <button disabled={busy} className={mode==='bike'?'on':''} onClick={()=>act('travel',{travel:'bike'})}><Bike/>共享单车 / 骑行</button>
+  </div>
+  <div className="carTip">🚗 自驾 / 网约车：请直接定位「{e.gate?.name}」，勿仅搜场地全称。</div>
+ </div>}
+ {e.insight&&e.insight.length>0&&<div className="insightBox"><div className="insightHead"><Sparkles/>AI 空间迷路风险诊断</div><ul>{e.insight.map((line,i)=><li key={i}>{line}</li>)}</ul></div>}
+ <h3>候选引导岗 · {e.posts.length}</h3>
+ <div className="symbolKey"><span><b>P</b> 真人志愿者岗（分流答疑）</span><span><b>S</b> 指示牌立牌岗（单向指引）</span></div>
+ {e.posts.map(p=><button className="case" key={p.id} onClick={()=>select(p.id)}><Badge id={p.id}/><div><strong>{p.name}<span className={'roleTag'+(p.id.startsWith('S')?' sign':'')}>{postRole(p.id)}</span></strong><small>{p.verified?'已核验':'待现场核验'} · {p.facing} {p.rule==='lock'?' · 必守':p.rule==='ban'?' · 禁用':''}</small></div><ChevronRight/></button>)}
  {!e.posts.length&&<p className="alert">暂无持续分岔证据。可选另一处误到点，或按现场情况补岗。</p>}
  {live&&e.posts.length<6&&e.origins.length>0&&<button className="link" onClick={()=>select('new')}><Plus/>人工补岗</button>}
- <hr/><div className="row"><h3>步行对照 · {e.routes.length}</h3><small>若走错，多花</small></div>
- {e.routes.map(r=><button className="case route" key={r.origin.id} onClick={()=>select(r.origin.id)}><RouteIcon/><div>{r.origin.name}<small>{r.split?'检测到分岔':'无分岔证据'} · 直达 {minute(r.direct.s)}</small></div><b>{minute(r.extra)}</b></button>)}
+ <hr/><div className="row"><h3>{travelLabel[mode]}对照 · {e.routes.length}</h3><small>若走错，多花时间/路程</small></div>
+ {e.routes.map(r=><button className="case route" key={r.origin.id} onClick={()=>select(r.origin.id)}><RouteIcon/><div><strong>{r.origin.name}</strong><small>{r.split?'⚡ 分岔前需拦截':'✓ 直达清晰免设岗'} · 直达 {minute(r.direct.s)}{r.direct.m!=null?' · '+distText(r.direct.m):''}</small></div><div className="routeMeta"><b className={!r.split&&r.direct.m!=null&&r.direct.m<150?'ok':''}>{!r.split&&r.direct.m!=null&&r.direct.m<150?'免设岗':r.extra===null?'待核':'+'+minute(r.extra)}</b>{r.extraM!=null&&r.extraM>0&&<small>+{distText(r.extraM)}</small>}</div></button>)}
  {live&&e.wrong&&<CheckRow checked={!!e.routes.some(r=>r.blocked)} onChange={blocked=>act('access',{blocked})}>纠正路段不可通行，排除相关绕行时间</CheckRow>}
  {live&&<details><summary>调整来路或重查缺段</summary>
  <p className="hint">最多 5 条。核实站台方向及地铁出口，变更后需重新核岗。</p>

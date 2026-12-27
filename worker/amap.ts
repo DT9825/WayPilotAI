@@ -1,12 +1,21 @@
 import {skill} from './vendor/amap.js'
 import type {EventData,Place,XY,Leg} from '../domain/model'
-import {coord,leg,meters,assess} from '../domain/space'
+import {compass,coord,leg,meters,assess} from '../domain/space'
 import {record,check,type Env,Problem} from './common'
 type Params=Record<string,string>
 const options=(ms=8500)=>({signal:AbortSignal.timeout(ms),redirect:'manual' as const})
 const safe=(x:any)=>typeof x==='string'?x.slice(0,150):''
 const clean=(x:string)=>x.replace(/[ \-·—（）()【】]/g,'')
 const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms))
+export function dirConsistent(label:string,xy:XY,center?:XY){
+ if(!center||meters(center,xy)<45)return true
+ const dx=xy[0]-center[0],dy=xy[1]-center[1]
+ if(/北/.test(label)&&!/南北/.test(label)&&dy<-0.0005)return false
+ if(/南/.test(label)&&!/南北/.test(label)&&dy>0.0005)return false
+ if(/东/.test(label)&&!/东西|东南|东北|西南|西北/.test(label)&&dx<-0.0005)return false
+ if(/西/.test(label)&&!/东西|东南|东北|西南|西北/.test(label)&&dx>0.0005)return false
+ return true
+}
 export class Amap{
  private session?:string
  private tools?:string[]
@@ -36,8 +45,8 @@ export class Amap{
  const call=()=>this.rpc('tools/call',{name,arguments:args})
  const result=await call().catch(async()=>{await pause(600);return call()})
  const data=JSON.parse(result.content.find((c:any)=>c.type==='text').text)
- const list:any[]=data.pois??(data.id?[data]:[])
- record(this.e,'MCP · '+name,Object.values(args).join(' · ')+' → '+list.length+' 项 '+list.slice(0,2).map(p=>p.name).join('、'),start,list.length>0)
+ const list:any[]=data.pois??data.results??(data.id?[data]:[])
+ record(this.e,'MCP · '+name,Object.values(args).join(' · ')+' → '+list.length+' 项 '+list.slice(0,2).map(p=>p.name||p.level||p.location||'').filter(Boolean).join('、'),start,list.length>0)
  return list
  }catch(err){record(this.e,'MCP · '+name,err instanceof Problem?err.message:'服务超时或格式不符，改用 Web 服务',start,false);this.tools=[];return []}
  }
@@ -46,8 +55,24 @@ export class Amap{
  const resp=await fetch(url+'?'+new URLSearchParams(params),options())
  check(resp.ok,'地图 HTTP '+resp.status)
  const data:any=await resp.json()
- check(data.status==='1','高德服务 '+String(data.infocode??'未响应').slice(0,6))
+ check(data.status==='1'||data.errcode===0,'高德服务 '+String(data.infocode??data.errmsg??'未响应').slice(0,10))
  return data
+ }
+ private async geo(address:string,city:string):Promise<{xy:XY,label:string,source:string}|undefined>{
+ if(!address.trim())return
+ const mcpHits=await this.mcp('maps_geo',{address,...(city?{city}:{})})
+ const pick=(item:any,src:string)=>{
+ const xy=coord(item?.location),lv=safe(item?.level)
+ if(xy&&['兴趣点','门址'].includes(lv))return {xy,label:safe(item?.formatted_address)||address,source:src+' · '+lv+'核准'}
+ }
+ for(const h of mcpHits){const p=pick(h,'高德门址 · MCP 地理编码');if(p)return p}
+ const start=Date.now()
+ try{
+ const data=await this.rest('https://restapi.amap.com/v3/geocode/geo',{address,...(city?{city}:{}),key:this.env.AMAP_WEB_KEY})
+ const list:any[]=data.geocodes||[]
+ record(this.e,'Web · v3/geocode/geo',address+' → '+list.length+' 项',start,list.length>0)
+ for(const h of list){const p=pick(h,'高德门址 · 地理编码');if(p)return p}
+ }catch{record(this.e,'Web · v3/geocode/geo',address+' · 未命中精确门址',start,false)}
  }
  private async places(params:Params):Promise<any[]>{
  const start=Date.now(),op=params.location?'around':'text'
@@ -75,15 +100,30 @@ export class Amap{
  out.push({id:safe(p.id)||'g'+out.length,xy,name,address:[safe(p.adname),safe(p.address)].join(' '),kind:'gate',source})
  }
  const top=full.find(p=>clean(p.name)===target)??full[0]??anchor
+ const center=coord(top?.location)
  if(top?.location)e.amend=top.location
+ const stripCampus=(g:string)=>g.replace(campus,'').replace(core,'').replace(/^.*?校[区园]/,'').replace(/^[ ·\-—()（）]+/,'').trim()||g
+ if(gate){
+ const sg=stripCampus(gate),gHit=await this.geo(campus+sg,city)
+ if(gHit&&dirConsistent(sg,gHit.xy,center)&&(!center||meters(center,gHit.xy)<2200))add({id:'geo_gate',adname:city,address:gHit.label},campus+' · '+sg,gHit.xy,gHit.source)
+ }
+ if(e.facts.wrong){
+ const sw=stripCampus(e.facts.wrong),wHit=await this.geo(campus+sw,city)
+ if(wHit&&dirConsistent(sw,wHit.xy,center)&&(!center||meters(center,wHit.xy)<2200))add({id:'geo_wrong',adname:city,address:wHit.label},campus+' · '+sw,wHit.xy,wHit.source)
+ }
  const named=(p:any)=>clean(p.name||'').includes(core)&&sameCampus(p.name||'')&&!/^1203/.test(safe(p.typecode))&&/(门|[出入]口|通道|门岗|门广场|门牌坊)[)）]?$/.test(p.name)&&!/停车场|车库|公寓|宿舍|地铁|公交站|银行|\d+栋/.test(p.name)
  const candidates=[...full,...full.slice(0,3).flatMap(p=>p.children||[]),...hits,anchor].filter(Boolean)
  if(gate)candidates.push(...await this.places({keywords:campus+' '+gate,region:city}))
  if(e.facts.wrong)candidates.push(...await this.places({keywords:campus+' '+e.facts.wrong,region:city}))
- for(const p of candidates.filter(named))add(p,p.name,p.location,/牌坊|广场/.test(p.name)?'门旁地标 · 待核':'高德门址')
+ for(const p of candidates.filter(named)){
+ const xy=coord(p.location)
+ if(xy&&dirConsistent(p.name,xy,center))add(p,p.name,p.location,/牌坊|广场/.test(p.name)?'门旁地标 · 方位吻合':'高德门址')
+ }
  for(const p of full.slice(0,4)){
  if(!clean(p.name).includes(core)||clean(p.name).length>target.length+7)continue
- add(p,p.name+' · 导航入口',p.navi?.entr_location,'高德导航引导点 · 门名待核')
+ const entr=coord(p.navi?.entr_location)
+ const side=center&&entr&&meters(center,entr)>60?compass(center,entr)+'侧':''
+ add(p,p.name+' · '+(side?side+'默认导航入口':'默认导航入口')+(p.address?'（'+safe(p.address).slice(0,14)+'）':''),p.navi?.entr_location,'高德默认导航落点'+(side?' · 位于校区'+side:''))
  }
  if(top?.location){
  const nearby=await this.places({location:top.location,radius:'1600',keywords:core+' 出入口'})
@@ -122,7 +162,21 @@ export class Amap{
  }
  private async walk(from:Place,to:Place):Promise<Leg>{
  const start=Date.now(),params={origin:from.xy.join(','),destination:to.xy.join(',')}
- const refs=from.name+' → '+to.name,provider='Skill · walkingRoute'
+ const refs=from.name+' → '+to.name
+ if(this.e.travel==='bike'){
+ const source='Web · v4/direction/bicycling'
+ try{
+ const data=await this.rest('https://restapi.amap.com/v4/direction/bicycling',{...params,key:this.env.AMAP_WEB_KEY})
+ const result=leg(from,to,source,data,30000)
+ record(this.e,source,refs+' · '+(result.reason||'骑行 '+result.s+' 秒 / '+result.m+' 米 · '+result.path.length+' 点'),start,result.status==='valid')
+ return result
+ }catch(err){
+ const msg=err instanceof Problem?err.message:'骑行规划异常'
+ record(this.e,source,refs+' · '+msg,start,false)
+ return {from:from.id,to:to.id,time:Date.now(),source,s:null,m:null,path:[],reason:msg,status:'missing'}
+ }
+ }
+ const provider='Skill · walkingRoute'
  let error=''
  const client=skill(()=>this.env.AMAP_WEB_KEY,{get:async(url:string,{params}:{params:Params})=>{
  try{return {data:await this.rest(url,params)}}catch(err){error=err instanceof Problem?err.message:'步行请求超时';throw err}

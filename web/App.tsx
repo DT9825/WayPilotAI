@@ -1,16 +1,57 @@
 import {useEffect,useRef,useState} from 'react'
-import {Check,ChevronDown,ChevronUp,Clock3,FileText,History,LoaderCircle,MapPinned,Plus,QrCode,Route,Signpost,TriangleAlert,Users,X} from 'lucide-react'
+import {Check,ChevronDown,ChevronUp,Clock3,Compass,History,LoaderCircle,MapPinned,Plus,Sparkles,TriangleAlert,Users,X} from 'lucide-react'
 import {type Channel,type View,type XY,type Evidence} from '../domain/model'
-import {api,Brand,Next,phases,showDate,Title,type PanelProps} from './shared'
+import {example} from '../domain/sample'
+import {api,Brand,CopyButton,FieldInput,Next,phases,showDate,Title,type PanelProps} from './shared'
 import {Facts,Notice,type Draft} from './Notice'
 import {Inspect} from './Inspect'
 import {Command,PlanPanel} from './Plan'
 import {WorkspaceMap} from './Map'
 import {Cards} from './Cards'
-type Session={events:{id:string,title:string,mode:string,updated:number}[],mapKey:string,live:boolean}
+import {Landing} from './Landing'
+type Session={events:{id:string,title:string,mode:string,updated:number}[],mapKey:string,live:boolean,workspaceId?:string,workspaceKey?:string}
+type SavedWs={id:string,key:string,at:number}
 const tabs=['活动通知','路口核查','布岗推演','任务卡']
 const seed=():Draft=>({notice:'',supplement:'',resources:{people:3,signs:1,strategy:'risk'}})
 const processing=(v?:View)=>!!v&&['parse','gates','survey','routes','solve'].includes(v.phase)
+function rememberWorkspace(s:Session):SavedWs[]{
+ try{
+  const list:SavedWs[]=JSON.parse(localStorage.getItem('waypilot_ws')||'[]')
+  if(!s.workspaceId||!s.workspaceKey)return list
+  const next=[{id:s.workspaceId,key:s.workspaceKey,at:Date.now()},...list.filter(x=>x.id!==s.workspaceId)].slice(0,8)
+  localStorage.setItem('waypilot_ws',JSON.stringify(next))
+  return next
+ }catch{return []}
+}
+function WorkspaceModal({session,hide,onSwitch}:{session:Session,hide:()=>void,onSwitch:(s:Session)=>void}){
+ const [saved,setSaved]=useState<SavedWs[]>(()=>rememberWorkspace(session))
+ const [code,setCode]=useState(''),[busy,setBusy]=useState(false),[err,setErr]=useState('')
+ async function runSwitch(action:'new'|'switch',key?:string){
+  setBusy(true);setErr('')
+  try{
+   const s=await api<Session>('workspace',{action,key})
+   setSaved(rememberWorkspace(s));onSwitch(s);hide()
+  }catch(e){setErr(e instanceof Error?e.message:'切换失败')}finally{setBusy(false)}
+ }
+ return <div className="cover" onClick={hide}><aside className="drawer" onClick={v=>v.stopPropagation()}>
+  <Title badge={<button className="icon" onClick={hide}><X/></button>}>工作区与用户切换</Title>
+  <div className="wsCard">
+   <strong>当前身份：工作区 #{session.workspaceId||'默认'}</strong>
+   <p>✅ <strong>退出后任务不会丢失</strong>：您新建的所有活动与布岗方案均实时保存在云端（保留 90 天）。关闭网页后重新打开本链接，即可从左上角活动列表继续操作。</p>
+  </div>
+  <div className="row"><h4>切换其他用户 / 新建独立工作区</h4></div>
+  <p className="hint">多主办方共用一台电脑或需从零演示时，可一键创建隔离的新用户工作区，并随时切回。</p>
+  <button className="light wide" disabled={busy} onClick={()=>runSwitch('new')}><Plus/>新建独立用户工作区（切换新用户）</button>
+  {saved.length>1&&<div className="wsList">{saved.map(w=><button key={w.id} disabled={busy||w.id===session.workspaceId} className={'wsItem '+(w.id===session.workspaceId?'active':'')} onClick={()=>runSwitch('switch',w.key)}><span>工作区 #{w.id}</span><small>{w.id===session.workspaceId?'当前使用中':'点击切回'}</small></button>)}</div>}
+  <hr/>
+  <h4>跨浏览器 / 跨设备漫游通行码</h4>
+  <p className="hint">复制下方通行码，在另一台电脑粘贴即可找回当前工作区的全部任务：</p>
+  {session.workspaceKey&&<><div className="wsKeyBox">{session.workspaceKey}</div><CopyButton text={session.workspaceKey} label="复制当前工作区通行码"/></>}
+  <FieldInput label="填入已有工作区通行码" value={code} onChange={setCode} placeholder="粘贴 64 位工作区通行码"/>
+  {err&&<p className="alert">{err}</p>}
+  <button className="light wide" disabled={busy||!code.trim()} onClick={()=>runSwitch('switch',code)}>恢复并切换至该工作区</button>
+ </aside></div>
+}
 function Logs({e,hide,hasMap}:{e?:View,hide:()=>void,hasMap:boolean}){
  const [log,set]=useState<Evidence[]>([])
  useEffect(()=>{if(e)fetch('/api/v1/events/'+e.id+'/log').then(r=>r.text()).then(t=>set(t.split('\n').filter(x=>x.startsWith('data: ')).map(x=>JSON.parse(x.slice(6))))).catch(()=>set([]))},[e])
@@ -37,6 +78,8 @@ function Progress({e,act,go}:{e:View,act:PanelProps['act'],go:PanelProps['go']})
 }
 export function App(){
  const [session,update]=useState<Session>({events:[],mapKey:'',live:false})
+ const [landing,setLanding]=useState(()=>location.hash!=='#app')
+ const [wsModal,setWsModal]=useState(false)
  const [e,set]=useState<View>(),[draft,edit]=useState(seed),[tab,change]=useState(0),[channel,setChannel]=useState<Channel>('guest'),[focus,select]=useState(''),[busy,wait]=useState(false),[menu,open]=useState(false),[log,logs]=useState(false),[folded,fold]=useState(false),[msg,show]=useState(''),[halt,stop]=useState(false)
  const [pin,pick]=useState<{fn:(p:XY)=>void}>(),[highlight,mark]=useState<XY[]>()
  const panel=useRef<HTMLElement>(null),timer=useRef<number>(0),generation=useRef(0)
@@ -50,7 +93,7 @@ export function App(){
  if(!id){localStorage.removeItem('waypilot');set(undefined);go(0);edit(seed());return}
  try{const next=await api<View>('events/'+id);if(n!==generation.current)return;receive(next);go(next.phase==='review'?2:1)}catch{notify('无法打开此活动，请新建或刷新。')}
  }
- useEffect(()=>{api<Session>('session').then(s=>{update(s);const id=localStorage.getItem('waypilot');if(id&&s.events.some(v=>v.id===id))load(id)}).catch(()=>notify('服务连接失败，请刷新页面'))},[])
+ useEffect(()=>{api<Session>('session').then(s=>{update(s);rememberWorkspace(s);const id=localStorage.getItem('waypilot');if(id&&s.events.some(v=>v.id===id))load(id)}).catch(()=>notify('服务连接失败，请刷新页面'))},[])
  useEffect(()=>{if(menu)api<Session>('session').then(update).catch(()=>notify('无法读取历史活动'))},[menu])
  useEffect(()=>{if(!e||tab!==3||!e.staff||busy)return
  const id=setInterval(async()=>{
@@ -72,15 +115,19 @@ export function App(){
  function handle(err:unknown){
  notify(err instanceof Error?err.message:'网络异常，请刷新重试');stop(true)
  }
- async function start(mode:View['mode']){
+ async function start(mode:View['mode'],override?:Partial<Draft>){
  const n=++generation.current;wait(true);stop(false)
+ const payload={...draft,...override}
+ if(override)edit(payload)
  try{
- const v=await api<View>('events',{...draft,mode})
+ const v=await api<View>('events',{...payload,mode})
  if(n!==generation.current)return
  receive(v);select('');go(mode==='fixture'?2:1)
  if(processing(v))await run(v,n)
  }catch(err){if(n===generation.current)handle(err)}finally{if(n===generation.current)wait(false)}
  }
+ function enterApp(){setLanding(false);history.replaceState(null,'','#app')}
+ function openHome(){setLanding(true);history.replaceState(null,'',location.pathname)}
  const act:PanelProps['act']=async(kind,body={})=>{
  if(!e||busy&&kind!=='cancel')return
  const n=++generation.current;wait(true);stop(false)
@@ -96,6 +143,11 @@ export function App(){
  const running=processing(e)
  const ready=e?.phase==='review'
  const label=e?.facts.title||(!e?'新建活动':'活动草稿')
+ if(landing)return <Landing enter={enterApp} savedCount={session.events.length} workspaceId={session.workspaceId} quick={kind=>{
+  enterApp()
+  if(kind==='example')void start('live',{notice:example,supplement:''})
+  else void start(kind)
+ }}/>
  return <main className="app">
  <header className="nav">
  <Brand/>
@@ -104,8 +156,9 @@ export function App(){
  {session.events.map(v=><button key={v.id} onClick={()=>load(v.id)}><History/><div>{v.title||'未命名活动'}<small>{showDate(v.updated)}</small></div></button>)}</div></>}
  </div>
  <nav>{tabs.map((t,i)=><button key={i} className={tab===i?'current':''} onClick={()=>{if(i>0&&!e||i>1&&!ready)return notify('请先完成活动通知和入口核查');select('');go(i)}}>{t}</button>)}</nav>
+ <button className="homeLink" title="查看项目介绍封面" onClick={openHome}><Compass/><span>项目首页</span></button>
  <button className="record" title="分析记录" onClick={()=>logs(true)}><Clock3/><span>分析记录</span></button>
- <div className="avatar" title="当前浏览器的独立组长会话">组</div>
+ <button className="wsBtn" title="云端自动保存 · 点击切换用户工作区" onClick={()=>setWsModal(true)}><Users/><span>工作区 #{session.workspaceId||'本地'}</span></button>
  </header>
  <div className="stage">
  <WorkspaceMap e={e} tab={tab} focus={focus} select={s=>{if(tab===0||tab===3||s.length>3&&!s.startsWith('gate:'))go(1);select(s);fold(false)}} mapKey={session.mapKey} highlight={highlight} folded={folded} onPick={pin?(p=>{pin.fn(p);pick(undefined);fold(false)}):undefined} cancel={()=>{pick(undefined);fold(false)}}/>
@@ -120,6 +173,7 @@ export function App(){
  {msg&&<button className="toast" onClick={()=>show('')}>{msg}<X/></button>}
  </div>
  {log&&<Logs e={e} hide={()=>logs(false)} hasMap={!!session.mapKey}/>}
+ {wsModal&&<WorkspaceModal session={session} hide={()=>setWsModal(false)} onSwitch={s=>{update(s);localStorage.removeItem('waypilot');set(undefined);go(0);edit(seed());if(s.events[0])void load(s.events[0].id);notify('已切换至工作区 #'+s.workspaceId)}}/>}
  </main>
 }
 

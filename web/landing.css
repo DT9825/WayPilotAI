@@ -1,0 +1,156 @@
+/* Enterprise Landing Cover */
+.landing{min-height:100dvh;background:#0a111c;color:#eef3fa;overflow-x:hidden}
+.landNav{max-width:1240px;margin:0 auto;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.landNav .brand{color:#fff}
+.landLinks{display:flex;gap:28px;font-size:14px;color:#a9b8cc}
+.landLinks a:hover{color:#fff}
+.landRight{display:flex;align-items:center;gap:12px}
+.wsTag{font-size:12px;padding:6px 11px;border-radius:20px;background:#162438;color:#bfd3ec;border:1px solid #263a57}
+.landBtn{background:#ffda32;color:#0b192c;padding:9px 16px;border-radius:9px;font-weight:750;font-size:13.5px}
+.landBtn:hover{background:#ffe566}
+
+.hero{max-width:1240px;margin:0 auto;padding:42px 28px 64px;display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;background:#15253b;border:1px solid #294366;color:#ffda32;font-size:12.5px;font-weight:650;margin-bottom:18px}
+.eyebrow svg{width:14px;height:14px}
+.hero h1{font-size:clamp(28px,3.3vw,42px);line-height:1.24;letter-spacing:-.8px;margin:0 0 18px;font-weight:800;color:#fff}
+.hero h1 span{color:#ffda32}
+.heroLead{font-size:15.5px;line-height:1.78;color:#b8c7da;margin:0 0 18px}
+.heroLead strong{color:#fff;font-weight:650}
+.motto{margin:0 0 26px;padding:14px 18px;border-left:4px solid #ffda32;background:linear-gradient(90deg,#152338,#0e1827);border-radius:0 10px 10px 0;color:#f5f8fc;font-size:15px;font-weight:650}
+.heroActions{display:flex;flex-wrap:wrap;gap:13px;margin-bottom:22px}
+.ctaPrimary{background:#ffda32;color:#0b192c;padding:13px 22px;border-radius:11px;font-size:15px;font-weight:750;box-shadow:0 8px 24px #ffda3229}
+.ctaPrimary:hover{background:#ffe45e}
+.ctaGhost{background:#152336;color:#e6eef8;border:1px solid #2a405e;padding:13px 18px;border-radius:11px;font-size:14.5px;font-weight:650}
+.ctaGhost:hover{background:#1c2e47;border-color:#3e5d87}
+.heroMeta{display:flex;flex-wrap:wrap;gap:18px;font-size:12.5px;color:#93a6bf}
+.heroMeta span{display:inline-flex;align-items:center;gap:6px}
+.heroMeta svg{width:15px;height:15px;color:#38bdf8}
+
+.visCard{background:#101b2b;border:1px solid #243854;border-radius:18px;padding:18px;box-shadow:0 22px 55px #00000066}
+.visHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.visHead small{color:#8397b2;font-size:11.5px}
+.visBadge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ffb49a;background:#351a19;border:1px solid #6e2f2a;padding:4px 10px;border-radius:99px}
+.visBadge svg{width:14px;height:14px}
+.visSvg{width:100%;height:auto;border-radius:12px;background:#0b1420;border:1px solid #1d2f47;display:block}
+.visFoot{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:#b2c2d8;justify-content:space-between}
+.visFoot>div{display:inline-flex;align-items:center;gap:6px}
+.visFoot .dot{width:16px;height:0;border-top:3px solid #2b84ff}
+.visFoot .dot.orange{border-top:3px dashed #f0643b}
+.visFoot b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#0b2240;border:1.5px solid #ffda32;color:#fff;font-size:10px}
+.visFoot b.sq{border-radius:4px;color:#ffda32}
+
+.landSection{max-width:1240px;margin:0 auto;padding:56px 28px}
+.darkBand{max-width:none;background:#0f1928;border-top:1px solid #1c2c42;border-bottom:1px solid #1c2c42}
+.darkBand>*{max-width:1184px;margin-left:auto;margin-right:auto}
+.secHeader{text-align:center;max-width:680px;margin:0 auto 36px}
+.secHeader span{color:#ffda32;font-size:12.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.secHeader h2{display:block;font-size:clamp(22px,2.4vw,30px);color:#fff;margin:8px 0 10px}
+.secHeader p{color:#9ab0ca;font-size:14.5px}
+
+.roleGrid,.caseGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.roleCard{background:#111d2e;border:1px solid #22354f;border-radius:15px;padding:24px}
+.roleIcon{width:42px;height:42px;border-radius:11px;background:#192c46;color:#ffda32;display:grid;place-items:center;margin-bottom:14px}
+.roleCard h3{color:#fff;margin-bottom:8px;font-size:17px}
+.roleCard p{color:#a4b7cf;font-size:13.8px;line-height:1.72}
+
+.stepGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.stepItem{background:#132033;border:1px solid #233752;border-radius:13px;padding:18px}
+.stepItem b{color:#ffda32;font-size:20px;font-weight:800;font-family:"Segoe UI",sans-serif}
+.stepItem h4{color:#fff;margin:8px 0 6px;font-size:15px}
+.stepItem p{color:#9cb0c9;font-size:12.8px;line-height:1.65;margin:0}
+
+.sceneCard{background:#121f31;border:1px solid #263b59;border-radius:15px;padding:24px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:10px;color:#e8eff8}
+.sceneCard:hover{border-color:#ffda32;background:#16263c}
+.sceneTag{font-size:11.5px;font-weight:700;color:#ffda32;background:#27291c;border:1px solid #595122;padding:3px 9px;border-radius:99px}
+.sceneCard h3{font-size:17px;color:#fff}
+.sceneCard p{font-size:13.5px;color:#a5b7cf;line-height:1.68;margin:0;flex:1}
+.sceneCard>span{display:inline-flex;align-items:center;gap:6px;color:#63a8ff;font-size:13.5px;font-weight:700;margin-top:6px}
+
+.landFoot{max-width:1240px;margin:0 auto;padding:32px 28px 48px;border-top:1px solid #1c2c42;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.landFoot .brand{color:#fff}
+.landFoot p{color:#8195b0;font-size:13px;margin:6px 0 0}
+
+/* Workbench Top Bar & Workspace Modal */
+.nav .homeLink{color:#cfd6e0;font-size:13.5px;margin-right:8px;padding:6px 10px;border-radius:7px}
+.nav .homeLink:hover{color:#fff;background:#1d2633}
+.wsBtn{margin-left:14px;padding:6px 12px;border-radius:99px;background:#1d2736;border:1px solid #334257;color:#e8eff8;font-size:12.5px;font-weight:650}
+.wsBtn:hover{background:#273549;border-color:#4d6484}
+.wsCard{background:#eef4fc;border:1px solid #cfe0f5;border-radius:11px;padding:13px 15px;margin:12px 0;font-size:13px;color:#1e3654}
+.wsKeyBox{font-family:Consolas,monospace;font-size:12px;background:#f4f6f9;border:1px solid #dbe1e9;border-radius:8px;padding:8px 10px;word-break:break-all;margin:8px 0}
+.wsList{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.wsItem{width:100%;justify-content:space-between;padding:10px 12px;border-radius:9px;border:1px solid #dfe5ec;background:#fafbfd;font-size:13px}
+.wsItem.active{border-color:#1368ef;background:#eef5ff;color:#0e4eb8}
+
+/* AI Spatial Insight Box & Role Tags */
+.insightBox{background:linear-gradient(145deg,#101d30,#162944);color:#ecf3fc;border-radius:12px;padding:14px 16px;margin:12px 0 16px;box-shadow:0 4px 14px #0e1e3422}
+.insightHead{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:750;color:#ffda32;margin-bottom:8px}
+.insightHead svg{width:15px;height:15px}
+.insightBox ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.62;color:#d6e3f5}
+.roleTag{display:inline-flex;align-items:center;font-size:11px;font-weight:650;padding:1px 6px;border-radius:5px;background:#e9eff8;color:#28456a;margin-left:6px;vertical-align:middle}
+.roleTag.sign{background:#fff3cd;color:#7a5600}
+.symbolKey{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#556579;background:#f5f7fa;padding:8px 11px;border-radius:8px;margin:8px 0 12px}
+.symbolKey span{display:inline-flex;align-items:center;gap:5px}
+.travelBar{margin:12px 0}
+.travelBar .seg{margin:6px 0 8px}
+.carTip{font-size:12px;color:#4a5d75;background:#f4f7fb;border-left:3px solid #1368ef;padding:7px 10px;border-radius:0 7px 7px 0;margin:6px 0 12px}
+.routeMeta{text-align:right;flex:none}
+.routeMeta b{display:block;font-size:14px;color:#c84319}
+.routeMeta b.ok{color:#0f766e;font-size:12.5px}
+.routeMeta small{font-size:11px;color:#768496}
+
+/* Clean Map Callouts & Enhanced Legend */
+.legend{flex-wrap:wrap;row-gap:6px}
+.legend i{font-style:normal;display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:12px;color:#334459}
+.legend b.pDot,.legend b.sDot{width:17px;height:17px;border-radius:50%;background:#0b2240;color:#fff;border:1.5px solid #ffda32;display:inline-grid;place-items:center;font-size:10px}
+.legend b.sDot{border-radius:4px;color:#ffda32}
+.mapTop{gap:10px}
+.destBanner{background:#101824eb;color:#fff;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:6px;box-shadow:0 4px 16px #0c182933;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:310px}
+.destBanner b{color:#ffda32;overflow:hidden;text-overflow:ellipsis}
+.mapNode .pin.gate,.mapNode .pin.wrong,.mapNode .pin.routeCost{max-width:none;width:max-content}
+.pin.post span{max-width:176px}
+.pin.post span b{white-space:normal;line-height:1.35}
+.pin.gate{background:#ffda32;color:#0b2240;border:2.5px solid #0b2240;box-shadow:0 4px 16px #0b224045;font-size:13.5px;padding:7px 13px;border-radius:10px;font-weight:800}
+.pin.wrong{background:#3a1412;color:#ffd5ca;border:2px solid #f05a30;box-shadow:0 4px 14px #3a141238;font-size:12.5px;padding:6px 11px;border-radius:9px;font-weight:700}
+.pin.wrong:before{content:"⛔ "}
+.pin.routeCost{background:#c93b14;color:#fff;border:2px solid #fff;border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:750;box-shadow:0 3px 10px #8f250945;pointer-events:auto}
+.pin.routeCost.direct{background:#115dd8}
+
+/* Floating DeepSeek AI Advisor Dock */
+.aiDock{position:absolute;z-index:8;left:calc(50% + var(--side)/2);transform:translateX(-50%);bottom:24px;width:min(510px,calc(100vw - var(--side) - 180px));display:flex;flex-direction:column;gap:8px}
+.aiChatCard{background:#fff;border:1px solid #d7e0ec;border-radius:15px;padding:13px 15px;box-shadow:0 10px 32px #0d1f382e;max-height:260px;overflow:auto}
+.aiChatHead{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:750;color:#112642;margin-bottom:8px}
+.aiChatHead span{display:inline-flex;align-items:center;gap:6px}
+.aiChatHead svg{width:15px;height:15px;color:#1368ef}
+.aiTurn{font-size:12.8px;padding:8px 0;border-top:1px solid #eef1f5}
+.aiTurn:first-of-type{border-top:none;padding-top:2px}
+.aiTurn .q{font-weight:700;color:#1a2f4a;margin:0 0 4px}
+.aiTurn .a{color:#354860;line-height:1.65;margin:0}
+.aiTurn .actBadge{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#e7f6ee;color:#0e6c45}
+.aiChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.aiChips button{background:#ffffffeb;border:1px solid #d5dfec;color:#1e3a5f;font-size:12px;padding:5px 11px;border-radius:99px;box-shadow:0 2px 8px #0f203614}
+.aiChips button:hover{background:#eef5ff;border-color:#1368ef;color:#1368ef}
+.aiDock .command{position:static;transform:none;width:100%}
+
+.sandboxBanner{background:#e7f6ee;color:#0d5f3c;border:1px solid #b7e4cc;border-radius:10px;padding:11px 13px;font-size:12.8px;margin:12px 0;line-height:1.65}
+.navModes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.navModes .primary{justify-content:center;text-align:center;font-size:13.5px;padding:10px 12px}
+.navModes .primary.alt{background:#185abc}
+
+@media(max-width:1280px){
+ .destBanner{display:none}
+}
+@media(max-width:960px){
+ .hero{grid-template-columns:1fr;padding:26px 20px 44px;gap:28px}
+ .roleGrid,.caseGrid{grid-template-columns:1fr}
+ .stepGrid{grid-template-columns:1fr 1fr}
+ .landLinks{display:none}
+}
+@media(max-width:760px){
+ .heroActions{flex-direction:column}
+ .heroActions>button{width:100%}
+ .stepGrid{grid-template-columns:1fr}
+ .wsTag,.nav .homeLink span{display:none}
+ .wsBtn{margin-left:8px;padding:5px 9px;font-size:11.5px}
+ .aiDock{display:none}
+ .navModes{grid-template-columns:1fr}
+}

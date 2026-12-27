@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {event} from '../worker/actions'
 import {solve} from '../domain/solver'
-import {assess,candidates,divergence,leg} from '../domain/space'
-import {makeSpeech,type Strategy,type XY} from '../domain/model'
+import {assess,buildInsights,candidates,divergence,leg} from '../domain/space'
+import {distText,makeSpeech,type Strategy,type XY} from '../domain/model'
+import {dirConsistent} from '../worker/amap'
 const sample=()=>event('1',{mode:'fixture',resources:{people:3,signs:1,strategy:'risk'},notice:''})
 for(const [people,strategy,ids,count,worst,covered] of [[3,'risk','P1,P2,P3,S1',8,0,5],[2,'risk','P1,P3,S1',6,240,3],[2,'coverage','P1,P2,S1',6,900,4],[0,'risk',undefined,0,undefined,undefined]] as const)
 test(people+' people '+strategy,()=>{
@@ -42,4 +43,15 @@ test('makeSpeech strips empty segments and candidates extracts posts',()=>{
  const generated=candidates(e.routes)
  assert.ok(generated.length>=3&&generated.length<=6)
  assert.ok(generated.some(p=>p.id.startsWith('P'))&&generated.some(p=>p.id.startsWith('S')))
+})
+test('compass gate consistency, distance formatting and spatial insights',()=>{
+ const center:XY=[113.281465,23.106027]
+ assert.equal(dirConsistent('西南门',[113.281909,23.104891],center),true)
+ assert.equal(dirConsistent('滨江路北门',[113.28065,23.1095],center),true)
+ assert.equal(dirConsistent('滨江路北门',[113.281909,23.104891],center),false)
+ assert.equal(dirConsistent('西南门',[113.28065,23.1095],center),false)
+ assert.equal(distText(726),'726 米')
+ assert.equal(distText(1480),'1.48 km')
+ const e=sample()
+ assert.ok((e.insight?.length??0)>=2)
 })

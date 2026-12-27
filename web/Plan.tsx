@@ -1,6 +1,6 @@
 import {useState} from 'react'
-import {ArrowUp,ChevronRight,LockKeyhole,Navigation,Shuffle} from 'lucide-react'
-import {diff,minute,originNames,selected,strategyNames,type View,type Strategy,type Plan} from '../domain/model'
+import {ArrowUp,ChevronRight,LoaderCircle,LockKeyhole,MessageSquareText,Shuffle,Sparkles,X} from 'lucide-react'
+import {diff,minute,originNames,postRole,selected,strategyNames,travelLabel,type View,type Strategy,type Plan} from '../domain/model'
 import {Badge,CopyButton,Counter,Next,Title,type PanelProps} from './shared'
 export function remedy(e:View,plan?:Plan){
  return plan?.missed.length?'从'+originNames(e,plan.missed)+'出发的来宾请注意，沿途部分路口暂无现场引导。请认准'+e.gate?.name+'，出发前查看最新导航卡。':'所有纳入的来路均有候选引导岗。'
@@ -11,7 +11,7 @@ export function PlanPanel({e,act,busy,focus,select,go}:PanelProps){
  const [show,set]=useState(false)
  function strategy(k:Strategy){act('resources',{resources:{...r,strategy:k}})}
  return <><div className="pad">
- <Title badge={<span className="status">推演草稿</span>}>布岗推演</Title>
+ <Title badge={<span className="status">{travelLabel[e.travel||'walk']} · 推演草稿</span>}>布岗推演</Title>
  <p className="hint">{e.facts.shift||'班次待定'}　·　{e.gate?.name}</p>
  <Counter value={r} onChange={resources=>act('resources',{resources})} disabled={busy}/>
  <div className="seg">{(['risk','coverage'] as const).map(k=><button disabled={busy} key={k} className={r.strategy===k?'on':''} onClick={()=>strategy(k)}>{k==='risk'?'优先减少绕行':'优先覆盖更多来路'}</button>)}</div>
@@ -21,7 +21,8 @@ export function PlanPanel({e,act,busy,focus,select,go}:PanelProps){
  {plan.missed.length?<p className="gap">缺口 · {originNames(e,plan.missed)}{plan.unknown.length?'（'+plan.unknown.length+' 条代价未知）':''}</p>:<p className="good">当前方案覆盖全部纳入来路</p>}
  {s.limited&&<p className="hint">遗漏代价不可比，按覆盖数排序。</p>}
  {base&&<div className="changes">{change.keep.length?'保留 '+change.keep.join('、')+'　':''}{change.drop.length?'撤下 '+change.drop.join('、')+'　':''}{change.add.length?'新增 '+change.add.join('、'):''}</div>}
- {e.posts.map(p=><button key={p.id} className={'case postRow '+(focus===p.id?'selected':'')} onClick={()=>focus===p.id?go(1):select(p.id)}><Badge id={p.id} off={!used.includes(p.id)}/><div><strong>{p.name}</strong>{focus===p.id&&<small>{p.facing} · 再点查看依据</small>}</div>{p.rule==='lock'&&<LockKeyhole/>}<small>{p.rule==='ban'?'禁用':!used.includes(p.id)?'未选':p.verified?'已核验':'待核验'}</small><ChevronRight/></button>)}
+ <div className="symbolKey"><span><b>P</b> 志愿者人岗</span><span><b>S</b> 指示牌立牌岗</span><span>空心红框 = 当前未启用</span></div>
+ {e.posts.map(p=><button key={p.id} className={'case postRow '+(focus===p.id?'selected':'')} onClick={()=>focus===p.id?go(1):select(p.id)}><Badge id={p.id} off={!used.includes(p.id)}/><div><strong>{p.name}<span className={'roleTag'+(p.id.startsWith('S')?' sign':'')}>{postRole(p.id)}</span></strong>{focus===p.id&&<small>{p.facing} · 再点查看依据</small>}</div>{p.rule==='lock'&&<LockKeyhole/>}<small>{p.rule==='ban'?'禁用':!used.includes(p.id)?'未选':p.verified?'已核验':'待核验'}</small><ChevronRight/></button>)}
  <div className="linkStack">
  <button className="link extra" onClick={()=>set(!show)}>{show?'收起':'对比方案与计算依据'}<ChevronRight/></button>
  {show&&<div className="explain"><p>枚举 {2**e.posts.length} 种组合，{s.count} 种可行。相同来路只计一次，按现场核验后执行。</p>
@@ -38,29 +39,37 @@ export function PlanPanel({e,act,busy,focus,select,go}:PanelProps){
  </div><div className="foot"><Next onClick={()=>go(3)}>核对任务与发布</Next></div></>
 }
 export function Command({e,act,busy,tab,go,select,notify}:PanelProps){
- const [input,set]=useState('')
- function submit(){
- const t=input.trim().replace(/[零一二两三四五六七八九]/g,x=>String('零一二两三四五六七八九'.indexOf(x)-(x==='零'||x==='一'||x==='二'?0:1)))
- const resource={...e.resources}
- const people=t.match(/(\d+)\s*(?:个|名)?(?:志愿者|人)/),signs=t.match(/(\d+)\s*(?:块|个|张)?(?:指示)?牌/)
- const adjust=(n:number,m:RegExpMatchArray)=>{
- const before=t.slice(Math.max(0,(m.index??0)-6),m.index??0)
- return /减少|减员|少了?|撤掉/.test(before)?Math.max(0,n-Number(m[1])):/增加|加派/.test(before)?n+Number(m[1]):Number(m[1])
+ const [input,set]=useState(''),[openChat,setOpenChat]=useState(false)
+ const turns=e.chat||[]
+ async function askAI(raw:string){
+ const q=raw.trim()
+ if(!q||busy)return
+ if(/^(换门|改门|换入口)$/.test(q)){select('');go(1);notify('可点击右上角“微调入口”更改位置');set('');return}
+ if(/^(班次|话术|发码|二维码)$/.test(q)){go(3);set('');return}
+ set('');setOpenChat(true)
+ await act('ask',{question:q})
  }
- if(people)resource.people=adjust(resource.people,people)
- if(signs)resource.signs=adjust(resource.signs,signs)
- const p=e.posts.find(p=>t.toUpperCase().includes(p.id)||p.name.length>=2&&t.includes(p.name.slice(0,2)))
- if(/换门|改门|换入口/.test(t)){select('');go(1);notify('点击“换门”核实新位置，原发布版本保持不变')}
- else if(/解释|为什么/.test(t)){const plan=selected(e);notify(plan?'按'+strategyNames[resource.strategy]+'，选中 '+(plan.ids.join('、')||'空岗')+'，剩余最大已知绕行 '+minute(plan.worst):e.solution.error)}
- else if(/班次|话术/.test(t))go(3)
- else if(/解锁|取消锁定|恢复/.test(t)&&p)act('post',{...p,type:p.id[0],rule:'normal'})
- else if(/禁用|禁岗|排除/.test(t)&&p)act('post',{...p,type:p.id[0],rule:'ban'})
- else if(people||signs||/覆盖|绕行|少换岗/.test(t)||p&&/保留|锁|必守|留人/.test(t)){
- if(/覆盖/.test(t))resource.strategy='coverage';else if(/绕行/.test(t))resource.strategy='risk';else if(/少换岗/.test(t))resource.strategy='stable'
- act('resources',{resources:resource,lock:p&&/保留|锁|必守|留人/.test(t)?p.id:undefined});select('');go(2)
- }else notify('试试“只剩两个人，保留 P1”或“优先覆盖”')
- set('')
- }
- return <form className="command" onSubmit={v=>{v.preventDefault();submit()}}><Navigation/><input aria-label="调整方案" placeholder={tab===1?'询问方案，例如「为什么要留 P3？」':'调整方案，例如「只剩两个人，保留 P1」'} value={input} onChange={ev=>set(ev.target.value)}/><button disabled={busy||!input.trim()}><ArrowUp/></button></form>
+ const prompts=tab===1
+  ?['为什么陌生来宾容易走错门？','哪条来路走错代价最大？','哪些站点无需安排人手？']
+  :['少 1 名志愿者该保哪岗？','帮我分析当前遗漏风险与补救话术','改成优先覆盖更多来路']
+ return <div className="aiDock">
+  {openChat&&turns.length>0&&<div className="aiChatCard">
+   <div className="aiChatHead"><span><Sparkles/>引路人 AI 现场指挥顾问（DeepSeek 实时研判）</span><button className="icon" title="收起对话" onClick={()=>setOpenChat(false)}><X/></button></div>
+   {turns.slice(-3).map((t,i)=><div key={i} className="aiTurn">
+    <p className="q">问：{t.q}</p>
+    <p className="a">{t.a}</p>
+    {t.act&&<span className="actBadge">已联动执行：{t.act}</span>}
+   </div>)}
+  </div>}
+  <div className="aiChips">
+   {turns.length>0&&!openChat&&<button type="button" onClick={()=>setOpenChat(true)}><MessageSquareText/>展开 AI 顾问回答（{turns.length}）</button>}
+   {prompts.map(p=><button key={p} type="button" disabled={busy} onClick={()=>askAI(p)}>{p}</button>)}
+  </div>
+  <form className="command" onSubmit={v=>{v.preventDefault();void askAI(input)}}>
+   <Sparkles/>
+   <input aria-label="询问 AI 空间顾问" placeholder={tab===1?'向 AI 顾问提问：为什么容易走去北门？11路管制有什么影响？':'向 AI 顾问提问或下达指令：若少1个志愿者该撤哪岗？'} value={input} onChange={ev=>set(ev.target.value)} onFocus={()=>{if(turns.length)setOpenChat(true)}}/>
+   <button disabled={busy||!input.trim()}>{busy?<LoaderCircle className="spin"/>:<ArrowUp/>}</button>
+  </form>
+ </div>
 }
 

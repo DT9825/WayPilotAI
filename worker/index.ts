@@ -6,7 +6,7 @@ import {action,event} from './actions'
 import {card,view} from './publish'
 import {check,digest,limit,uid,Problem,type Env} from './common'
 import type {EventData} from '../domain/model'
-type Scope={Bindings:Env;Variables:{owner:string,ip:string}}
+type Scope={Bindings:Env;Variables:{owner:string,ip:string,cookie:string}}
 type C=Context<Scope>
 const app=new Hono<Scope>()
 app.onError((err,c)=>{
@@ -44,6 +44,7 @@ api.use('*',async(c,next)=>{
  if(!cookie||!/^[a-f0-9]{64}$/.test(cookie)){
  cookie=uid()+uid();setCookie(c,'wp',cookie,{httpOnly:true,secure:url.protocol==='https:',sameSite:'Lax',path:'/',maxAge:86400*90})
  }
+ c.set('cookie',cookie)
  c.set('owner',await digest(cookie))
  }
  await next()
@@ -62,8 +63,20 @@ async function load(c:C,id:string,admin=true):Promise<EventData>{
 }
 const key=(c:C)=>{const id=c.req.header('Idempotency-Key');check(id&&/^[a-zA-Z0-9-]{12,80}$/.test(id),'缺少请求编号');return id}
 api.get('/session',async c=>{
- const {results}=await c.env.DB.prepare("SELECT id,json_extract(data,'$.facts.title') title,json_extract(data,'$.mode') mode,updated FROM events WHERE owner=? ORDER BY updated DESC LIMIT 20").bind(c.get('owner')).all()
- return c.json({events:results,mapKey:c.env.AMAP_SECURITY_CODE?c.env.AMAP_JS_KEY:'',live:!!(c.env.DEEPSEEK_API_KEY&&c.env.AMAP_WEB_KEY)})
+ const owner=c.get('owner')
+ const {results}=await c.env.DB.prepare("SELECT id,json_extract(data,'$.facts.title') title,json_extract(data,'$.mode') mode,updated FROM events WHERE owner=? ORDER BY updated DESC LIMIT 20").bind(owner).all()
+ return c.json({events:results,mapKey:c.env.AMAP_SECURITY_CODE?c.env.AMAP_JS_KEY:'',live:!!(c.env.DEEPSEEK_API_KEY&&c.env.AMAP_WEB_KEY),workspaceId:owner.slice(0,6).toUpperCase(),workspaceKey:c.get('cookie')})
+})
+api.post('/workspace',async c=>{
+ const url=new URL(c.req.url),b=await c.req.json<{action:string,key?:string}>()
+ let next=''
+ if(b.action==='new')next=uid()+uid()
+ else if(b.action==='switch'){check(b.key&&/^[a-f0-9]{64}$/.test(b.key.trim()),'工作区通行码格式无效（应为 64 位十六进制字符）');next=b.key.trim()}
+ else throw new Problem('不支持的工作区操作')
+ setCookie(c,'wp',next,{httpOnly:true,secure:url.protocol==='https:',sameSite:'Lax',path:'/',maxAge:86400*90})
+ const owner=await digest(next)
+ const {results}=await c.env.DB.prepare("SELECT id,json_extract(data,'$.facts.title') title,json_extract(data,'$.mode') mode,updated FROM events WHERE owner=? ORDER BY updated DESC LIMIT 20").bind(owner).all()
+ return c.json({events:results,mapKey:c.env.AMAP_SECURITY_CODE?c.env.AMAP_JS_KEY:'',live:!!(c.env.DEEPSEEK_API_KEY&&c.env.AMAP_WEB_KEY),workspaceId:owner.slice(0,6).toUpperCase(),workspaceKey:next})
 })
 api.post('/events',async c=>{
  const db=c.env.DB,k=key(c),owner=c.get('owner'),id=(await digest(owner+k)).slice(0,32),now=Date.now()

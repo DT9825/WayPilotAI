@@ -1,7 +1,8 @@
 import {z} from 'zod'
-import {emptyFacts,labels,selected,type EventData,type Resources,type Place,type Field,type Post} from '../domain/model'
+import {emptyFacts,labels,selected,type EventData,type Resources,type Place,type Field,type Post,type Strategy} from '../domain/model'
 import {fixture,historical,transit} from '../domain/sample'
 import {assess,meters} from '../domain/space'
+import {consult} from './ai'
 import {compute,moving,reroute,run} from './graph'
 import {check,limit,record,uid,type Env,Problem} from './common'
 import {publication,publish} from './publish'
@@ -15,7 +16,7 @@ const create=z.object({notice:z.string().trim().max(5000),supplement:z.string().
 export function event(id:string,data:unknown){
  const b=create.parse(data)
  check(b.mode!=='live'||b.notice,'请粘贴通知')
- const e:EventData={...b,id,revision:1,run:uid(),gateVersion:0,guestId:uid(),expires:Date.now()+86400000*7,facts:emptyFacts(),quotes:{},stops:[],gates:[],origins:[],options:[],routes:[],posts:[],solution:{plans:{},count:0,error:'',limited:false},phase:'parse',log:[],issue:''}
+ const e:EventData={...b,travel:'walk',id,revision:1,run:uid(),gateVersion:0,guestId:uid(),expires:Date.now()+86400000*7,facts:emptyFacts(),quotes:{},stops:[],gates:[],origins:[],options:[],routes:[],posts:[],solution:{plans:{},count:0,error:'',limited:false},phase:'parse',log:[],issue:'',insight:[],chat:[]}
  if(b.mode==='history'){e.notice=historical;e.supplement=transit}
  if(b.mode==='fixture'){fixture(e);e.gateVersion=1;e.notice='海岚大学校园创新赛（虚构）。外校选手请于活动日 08:00 前由南门进入，持参赛证到创新楼签到。西站必守。';record(e,'合成算例','项目书第 5 页 · 不调用外部导航')}
  return e
@@ -57,6 +58,33 @@ export async function action(e:EventData,b:any,env:Env,ip:string){
  const origins=e.options.filter(o=>ids.includes(o.id))
  check(origins.length&&origins.length<=5,'请选择 1 到 5 条来路')
  e.origins=origins;e.routes=e.routes.filter(r=>ids.includes(r.origin.id)&&!b.retry);e.run=uid();e.posts=[];e.phase='routes';e.issue='';delete e.lastPlan;break
+ }
+ case 'travel':{
+ live();review();await quota()
+ const nextMode=z.enum(['walk','bike']).parse(b.travel)
+ if(nextMode===(e.travel||'walk'))return
+ e.travel=nextMode;e.routes=[];e.posts=[];e.run=uid();e.phase='routes';e.issue='';delete e.lastPlan
+ record(e,'切换出行方式',nextMode==='bike'?'按共享单车 / 骑行重算路线与分岔点':'按步行重算路线与分岔点');break
+ }
+ case 'ask':{
+ review();await limit(env.DB,'ask:'+ip,25)
+ const q=z.string().trim().min(1).max(300).parse(b.question)
+ const {reply,action:patch}=await consult(e,q,env)
+ const applied:string[]=[]
+ if(patch){
+ let changed=false
+ const res={...e.resources}
+ if(Number.isInteger(patch.people)&&patch.people>=0&&patch.people<=99){res.people=patch.people;applied.push('志愿者→'+res.people);changed=true}
+ if(Number.isInteger(patch.signs)&&patch.signs>=0&&patch.signs<=99){res.signs=patch.signs;applied.push('指示牌→'+res.signs);changed=true}
+ if(['risk','coverage','near','stable'].includes(patch.strategy)){res.strategy=patch.strategy as Strategy;applied.push('策略切换');changed=true}
+ for(const [key,rule,tag] of [['lock','lock','必守'],['ban','ban','禁用'],['unlock','normal','解锁']] as const){
+ const pid=typeof patch[key]==='string'?patch[key].toUpperCase():''
+ const hit=pid?e.posts.find(p=>p.id===pid):undefined
+ if(hit){hit.rule=rule;applied.push(hit.id+tag);changed=true}
+ }
+ if(changed){e.resources=res;plan()}
+ }
+ e.chat=[...(e.chat||[]).slice(-11),{q,a:reply,at:Date.now(),act:applied.join(' · ')||undefined}];break
  }
  case 'access':{
  live();review()

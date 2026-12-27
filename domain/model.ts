@@ -1,8 +1,10 @@
 export type XY=[number,number]
+export type TravelMode='walk'|'bike'
 export type Place={id:string,name:string,xy:XY,address:string,kind:'gate'|'bus'|'metro'|'parking'|'manual',source:string}
 export type Leg={from:string,to:string,source:string,status:'valid'|'missing'|'review',s:number|null,m:number|null,path:XY[],reason?:string,time:number}
-export type Route={origin:Place,wrong?:Place,direct:Leg,via?:Leg,fix?:Leg,extra:number|null,reason:string,split?:XY,facing?:string,road?:string,blocked?:boolean}
+export type Route={origin:Place,wrong?:Place,direct:Leg,via?:Leg,fix?:Leg,extra:number|null,extraM?:number|null,reason:string,split?:XY,facing?:string,road?:string,blocked?:boolean}
 export type Post={id:string,name:string,xy:XY,origins:string[],facing:string,rule:'normal'|'lock'|'ban',verified:boolean,conflicts?:string[],manual?:boolean}
+export type ChatTurn={q:string,a:string,at:number,act?:string}
 export type Strategy='risk'|'coverage'|'stable'|'near'
 export type Resources={people:number,signs:number,strategy:Strategy}
 export type Plan={ids:string[],covered:string[],missed:string[],unknown:string[],worst:number|null}
@@ -17,16 +19,19 @@ export type Channel='guest'|'staff'
 export type PublicInfo=Pick<Facts,'title'|'audience'|'arrival'|'where'|'credential'|'checkin'|'tips'|'campus'>
 export type Task={name:string,post:Post,shift:string,contact:string,speech:string,from:string,version:number,hash:string,nonce:string}
 export type Release={state:'active'|'paused'|'revoked',version:number,gate:Place,gateVersion:number,at:number,expires:number,info:PublicInfo,tasks?:Task[],signs?:Post[],plan?:Plan}
-export type Card={version:number,gate:Place,info:PublicInfo,at:number,expires:number,training:boolean,changed:boolean,task?:Omit<Task,'hash'|'nonce'>,receipts?:Record<string,number>}
+export type Card={version:number,gate:Place,info:PublicInfo,at:number,expires:number,training:boolean,sandbox?:boolean,travel?:TravelMode,changed:boolean,task?:Omit<Task,'hash'|'nonce'>,receipts?:Record<string,number>}
 export type EventData={
- id:string,revision:number,mode:'fixture'|'live'|'history',notice:string,supplement:string,run:string,
+ id:string,revision:number,mode:'fixture'|'live'|'history',travel?:TravelMode,notice:string,supplement:string,run:string,
  facts:Facts,quotes:Partial<Record<Field,string>>,stops:string[],resources:Resources,phase:Phase,
  gate?:Place,gates:Place[],wrong?:Place,gateVersion:number,origins:Place[],options:Place[],routes:Route[],posts:Post[],solution:Solution,
  log:Evidence[],issue:string,guest?:Release,staff?:Release,guestId:string,expires:number,
- approved?:{at:number,revision:number},lastPlan?:Plan,amend?:string,manual?:boolean
+ approved?:{at:number,revision:number},lastPlan?:Plan,amend?:string,manual?:boolean,insight?:string[],chat?:ChatTurn[]
 }
 export type View=EventData & {links:{guest?:string,staff?:string[]},receipts:Record<string,Record<string,number>>}
 export const minute=(seconds:number|null|undefined)=>seconds==null?'待核':seconds===0?'0 分钟':seconds<60?seconds+' 秒':Number((seconds/60).toFixed(1))+' 分钟'
+export const distText=(m:number|null|undefined)=>m==null?'':m>=1000?(m/1000).toFixed(2).replace(/\.?0+$/,'')+' km':Math.round(m)+' 米'
+export const postRole=(id:string)=>id.startsWith('S')?'指示牌岗':'志愿者岗'
+export const travelLabel:Record<TravelMode,string>={walk:'步行',bike:'共享单车 / 骑行'}
 export const selected=(e:EventData)=>e.solution.plans[e.resources.strategy]
 export function originNames(e:EventData,ids:string[]){return e.origins.filter(o=>ids.includes(o.id)).map(o=>o.name).join('、')}
 export const strategyNames={risk:'减少绕行',coverage:'优先覆盖',stable:'少换岗',near:'就近布岗'}
