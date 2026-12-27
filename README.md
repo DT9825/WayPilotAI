@@ -5,9 +5,10 @@
 
 ## 在线体验（评委免登录、免配置 Key）
 
-- **主入口（Workers）**：`https://waypilot-ai-e4ba83a.hdt996481.workers.dev`
-- **国内访问网关（Cloudflare Pages）**：`https://waypilot-ai-e4ba83a.pages.dev`（绑定自定义域名 `https://waypilot.dongtao.cloud` 后可在国内无代理直接访问）
-- **健康与依赖检查**：`/health`、`/ready`
+- **在线主入口（推荐 · 自定义域名）**：https://waypilot.dongtao.cloud
+- **备用入口（Cloudflare Pages）**：https://waypilot-ai-e4ba83a.pages.dev
+- **备用入口（Cloudflare Workers）**：https://waypilot-ai-e4ba83a.hdt996481.workers.dev
+- **健康与依赖检查**：`https://waypilot.dongtao.cloud/health`、`https://waypilot.dongtao.cloud/ready`
 
 打开网页后，无需登录或填写任何 API Key，可直接：
 1. 粘贴任意真实线下活动通知（或点击「填入示例通知」）运行完整 **DeepSeek + 高德空间智能** 分析闭环；
