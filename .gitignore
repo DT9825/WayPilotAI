@@ -11,3 +11,4 @@ tmp/
 *.tsbuildinfo
 wrangler.prod.jsonc
 评审规则/
+开发书/
