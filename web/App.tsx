@@ -1,11 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
 import {Check,ChevronDown,ChevronUp,Clock3,Compass,History,LoaderCircle,MapPinned,Plus,Sparkles,TriangleAlert,Users,X} from 'lucide-react'
 import {type Channel,type View,type XY,type Evidence} from '../domain/model'
-import {example} from '../domain/sample'
+import {example,multiGateExample} from '../domain/sample'
 import {api,Brand,CopyButton,FieldInput,Next,phases,showDate,Title,type PanelProps} from './shared'
 import {Facts,Notice,type Draft} from './Notice'
 import {Inspect} from './Inspect'
 import {Command,PlanPanel} from './Plan'
+import {PanelResize} from './PanelResize'
 import {WorkspaceMap} from './Map'
 import {Cards} from './Cards'
 import {Landing} from './Landing'
@@ -37,7 +38,7 @@ function WorkspaceModal({session,hide,onSwitch}:{session:Session,hide:()=>void,o
   <Title badge={<button className="icon" onClick={hide}><X/></button>}>工作区与用户切换</Title>
   <div className="wsCard">
    <strong>当前身份：工作区 #{session.workspaceId||'默认'}</strong>
-   <p>✅ <strong>退出后任务不会丢失</strong>：您新建的所有活动与布岗方案均实时保存在云端（保留 90 天）。关闭网页后重新打开本链接，即可从左上角活动列表继续操作。</p>
+   <p><strong>活动自动保存</strong>　您新建的所有活动与布岗方案均实时保存在云端（保留 90 天）。关闭网页后重新打开本链接，即可从左上角活动列表继续操作。</p>
   </div>
   <div className="row"><h4>切换其他用户 / 新建独立工作区</h4></div>
   <p className="hint">多主办方共用一台电脑或需从零演示时，可一键创建隔离的新用户工作区，并随时切回。</p>
@@ -93,7 +94,7 @@ export function App(){
  if(!id){localStorage.removeItem('waypilot');set(undefined);go(0);edit(seed());return}
  try{const next=await api<View>('events/'+id);if(n!==generation.current)return;receive(next);go(next.phase==='review'?2:1)}catch{notify('无法打开此活动，请新建或刷新。')}
  }
- useEffect(()=>{api<Session>('session').then(s=>{update(s);rememberWorkspace(s);const id=localStorage.getItem('waypilot');if(id&&s.events.some(v=>v.id===id))load(id)}).catch(()=>notify('服务连接失败，请刷新页面'))},[])
+ useEffect(()=>{api<Session>('session').then(s=>{update(s);rememberWorkspace(s);const id=localStorage.getItem('waypilot');if(!generation.current&&id&&s.events.some(v=>v.id===id))load(id)}).catch(()=>notify('服务连接失败，请刷新页面'))},[])
  useEffect(()=>{if(menu)api<Session>('session').then(update).catch(()=>notify('无法读取历史活动'))},[menu])
  useEffect(()=>{if(!e||tab!==3||!e.staff||busy)return
  const id=setInterval(async()=>{
@@ -126,8 +127,8 @@ export function App(){
  if(processing(v))await run(v,n)
  }catch(err){if(n===generation.current)handle(err)}finally{if(n===generation.current)wait(false)}
  }
- function enterApp(){setLanding(false);history.replaceState(null,'','#app')}
- function openHome(){setLanding(true);history.replaceState(null,'',location.pathname)}
+ function enterApp(){setLanding(false);history.replaceState(null,'','#app');window.scrollTo(0,0)}
+ function openHome(){setLanding(true);history.replaceState(null,'',location.pathname);window.scrollTo(0,0)}
  const act:PanelProps['act']=async(kind,body={})=>{
  if(!e||busy&&kind!=='cancel')return
  const n=++generation.current;wait(true);stop(false)
@@ -146,6 +147,7 @@ export function App(){
  if(landing)return <Landing enter={enterApp} savedCount={session.events.length} workspaceId={session.workspaceId} quick={kind=>{
   enterApp()
   if(kind==='example')void start('live',{notice:example,supplement:''})
+  else if(kind==='multigate')void start('live',{notice:multiGateExample,supplement:''})
   else void start(kind)
  }}/>
  return <main className="app">
@@ -162,12 +164,13 @@ export function App(){
  </header>
  <div className="stage">
  <WorkspaceMap e={e} tab={tab} focus={focus} select={s=>{if(tab===0||tab===3||s.length>3&&!s.startsWith('gate:'))go(1);select(s);fold(false)}} mapKey={session.mapKey} highlight={highlight} folded={folded} onPick={pin?(p=>{pin.fn(p);pick(undefined);fold(false)}):undefined} cancel={()=>{pick(undefined);fold(false)}}/>
- <section className={'panel '+(folded?'folded':'')} ref={panel}>
+ <section id="work-panel" className={'panel '+(folded?'folded':'')} ref={panel}>
  <button className="handle" onClick={()=>fold(!folded)}>{folded?<><ChevronUp/>展开{tabs[tab]}</>:<ChevronDown/>}</button>
  {e?.mode==='history'&&<div className="ribbon">历史回放 · 当前路线不代表考试当日路况</div>}
  {e?.mode==='fixture'&&<div className="ribbon">合成算例 · 海岚大学为虚构场地</div>}
  {!e?<Notice draft={draft} set={edit} start={start} busy={busy} live={session.live}/>:running?<>{busy&&!halt?<Progress e={e} act={act} go={go}/>:<div className="pad"><Title>分析已保存</Title><p>{phases[e.phase]}</p><Next onClick={()=>act('advance')}>继续分析</Next></div>}</>:tab===0?<Facts key={e.id+':'+e.revision} {...props}/>:e.phase==='failed'||e.phase==='cancelled'?<div className="pad"><Title>{phases[e.phase]}</Title><p>{e.issue}</p><Next onClick={()=>go(0)}>手动补录并继续</Next><button className="link extra" onClick={()=>{edit({notice:e.notice,supplement:e.supplement,resources:e.resources});set(undefined);go(0)}}>返回原文重试</button></div>:tab===1?<Inspect key={e.id+e.gateVersion} {...props} highlight={mark}/>:tab===2?<PlanPanel {...props}/>:<Cards key={e.id+':'+e.gateVersion+':'+(e.solution.plans[e.resources.strategy]?.ids.join(',')||'')} {...props} channel={channel} setChannel={setChannel}/>}
  </section>
+ <PanelResize/>
  {ready&&(tab===1||tab===2)&&!pin&&<Command {...props}/>}
  {!e&&session.mapKey&&<div className="welcomeMap"><MapPinned/>广州 · 地图预览<span/>分析后定位活动场地</div>}
  {msg&&<button className="toast" onClick={()=>show('')}>{msg}<X/></button>}

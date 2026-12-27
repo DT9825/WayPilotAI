@@ -21,7 +21,6 @@
 .intro hr{margin:12px 0}.counters{margin:12px 0 16px}.intro .extra{margin-top:6px}.stepper b{font-size:27px}.stepper button{width:31px;height:31px}
 .mapTop{left:10px;right:10px}.layers>button,.legend{padding:8px 10px;font-size:12px}.controls{top:57px;bottom:auto}.controls button{width:34px;height:34px}.controls button:last-child{margin-top:6px}
 .command,.welcomeMap{display:none}.pickHint{top:65px}.illustration{inset:44px 12px 54% 8px}.stage:has(.folded) .illustration{bottom:40px}
-.pin{font-size:10px;max-width:120px}.illustration .pin:not(.post){font-size:10px;gap:2px;padding:2px 4px}.illustration .pin svg{width:12px;height:12px}.pin.post{width:26px;height:26px;font-size:12px}.pin.post span{max-width:125px;font-size:10px;padding:4px;top:100%}
 .phone .brand span{display:inline;font-size:14px}.phone header{height:62px}.phone .brand{gap:6px;font-size:16px}.phone .brand img{width:28px;height:28px}
 .phone h2{font-size:22px}.phone{padding:0 18px 30px}.phone .primary{min-height:49px}.toast{font-size:13px}.qr img{max-width:160px}
 .mapError{top:23%;font-size:13px;width:80%}.amap-logo,.amap-copyright{bottom:55%!important}.stage:has(.folded) .amap-logo,.stage:has(.folded) .amap-copyright{bottom:48px!important}
@@ -30,12 +29,6 @@
 
 
 :root{font-synthesis:weight}
-.illustration .pin.post{position:absolute}
-.mapNode .pin{width:max-content;white-space:nowrap;max-width:178px;display:flex;align-items:center}
-.mapNode .pin.post,.mapNode .pin.candidate{width:34px;justify-content:center}
-.mapNode .pin.post span{white-space:normal}
-.mapNode .pin:not(.post,.candidate){justify-content:flex-start}
-.mapNode .pin .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media(min-width:761px){
 .illustration{bottom:77px;right:52px;background:#e9eeeb}
 .sketch{background:#eef0ef}
@@ -47,4 +40,4 @@
 .panel:has(.metric) .pad{padding-bottom:7px}
 @media(max-height:820px){.intro hr{margin:11px 0}.panel:has(.metric) .pad{padding-top:16px}.panel:has(.metric) .case{padding:9px 0}.panel:has(.metric) .counters{margin:10px 0}.panel:has(.metric) .seg{margin:10px 0}.metric{margin-top:10px}.changes{margin:7px 0;padding:7px 10px}.bars{margin:8px 0}.panel:has(.metric) .title{margin-bottom:5px}}
 }
-@media(max-width:760px){.pin.post span{display:none}.mapNode .pin{max-width:129px;font-size:11px}.mapNode .pin.post,.mapNode .pin.candidate{width:26px;height:26px}.amap-logo,.amap-copyright{bottom:56%!important}}
+@media(max-width:760px){.amap-logo,.amap-copyright{bottom:56%!important}}

@@ -17,9 +17,15 @@ export function reset(e:EventData){
 }
 export function choose(e:EventData,g:Place,w?:Place){
  check(g&&(!w||meters(g.xy,w.xy)>15),'指定入口和误到点应至少相隔 15 米')
- reset(e);e.gate=g;e.wrong=w;e.gateVersion++;e.phase='survey';e.issue=''
+ reset(e);e.multiGate=false;delete e.openGates;e.gate=g;e.wrong=w;e.gateVersion++;e.phase='survey';e.issue=''
  e.facts.gate=g.name;e.facts.wrong=w?.name||''
  record(e,'入口定位',g.name+' · '+g.xy.join(',')+' · '+g.source+(w?' / 对照 '+w.name:' / 仅直达'))
+}
+export function chooseMulti(e:EventData,gates:Place[]){
+ check(gates.length>=2,'多门分流至少需要 2 处可用入口')
+ reset(e);e.multiGate=true;e.openGates=gates.slice(0,4);e.gate=gates[0];delete e.wrong;e.gateVersion++;e.phase='survey';e.issue=''
+ e.facts.wrong=''
+ record(e,'多门就近分流','启用 '+e.openGates.length+' 处开放入口：'+e.openGates.map(g=>g.name).join('、'))
 }
 const Schema=Annotation.Root({event:Annotation<EventData>(),env:Annotation<Env>(),resume:Annotation<{gate:Place,wrong?:Place}|undefined>(),confirm:Annotation<boolean>()})
 type State=typeof Schema.State
@@ -51,6 +57,16 @@ async function locate({event:e,env}:State){
  else if(!wrong&&defaultNav&&meters(target.xy,defaultNav.xy)>180)wrong=defaultNav
  }
  }
+ const openAll=!e.facts.gate.trim()||/各.*门|多门|不限|均可/.test(e.facts.gate)
+ if(openAll&&!e.facts.wrong.trim()){
+  const spaced:Place[]=[]
+  for(const g of e.gates.filter(x=>!/车场/.test(x.source))){
+   if(!spaced.some(s=>meters(s.xy,g.xy)<180))spaced.push(g)
+   if(spaced.length>=4)break
+  }
+  if(spaced.length>=2){chooseMulti(e,spaced);return {event:e}}
+  if(spaced.length===1){choose(e,spaced[0]);return {event:e}}
+ }
  if(target&&(!wrong||meters(target.xy,wrong.xy)>15)){
  choose(e,target,wrong)
  }else{
@@ -68,7 +84,7 @@ async function investigate({event:e,env}:State){
  return {event:e}
 }
 function plan({event:e}:State){
- e.posts=candidates(e.routes)
+ e.posts=candidates(e.routes,!!e.multiGate)
  compute(e);e.phase='review'
  return {event:e}
 }

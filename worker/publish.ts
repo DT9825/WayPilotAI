@@ -21,7 +21,8 @@ export async function publish(e:EventData,b:z.infer<typeof publication>,db:D1Dat
  check(effectiveExpires>Date.now()&&effectiveExpires<Date.now()+90*86400000,'有效期需在未来 90 天内')
  const c=b.channel,prior=e[c],other=c==='guest'?e.staff:e.guest
  const {title,audience,arrival,where,credential,checkin,tips,campus}=e.facts
- const release:Release={at:Date.now(),expires:effectiveExpires,version:(prior?.version??0)+1,state:'active',gate:e.gate,gateVersion:e.gateVersion,info:{title,audience,arrival,where,credential,checkin,tips,campus}}
+ const recs=e.multiGate?e.routes.map(r=>({originId:r.origin.id,originName:r.origin.name,kind:r.origin.kind,gate:r.targetGate||e.gate!,s:r.direct.s,m:r.direct.m,savedS:r.extra,savedM:r.extraM??null})):undefined
+ const release:Release={at:Date.now(),expires:effectiveExpires,version:(prior?.version??0)+1,state:'active',gate:e.gate,multiGate:e.multiGate,openGates:e.openGates,recs,gateVersion:e.gateVersion,info:{title,audience,arrival,where,credential,checkin,tips,campus}}
  if(c==='staff'){
  const plan=selected(e)
  check(plan&&plan.ids.length&&!e.solution.error,'没有可执行的岗位组合')
@@ -57,8 +58,8 @@ export async function receipts(db:D1Database,e:EventData,t:Task){
 }
 export async function card(db:D1Database,e:EventData,c:Channel,auth:string):Promise<Card>{
  const release=active(e[c])
- const {version,gate,info,at,expires}=release
- const view:Card={version,gate,info,at,expires,training:e.mode==='fixture',sandbox:e.mode==='history',travel:e.travel||'walk',changed:release.gateVersion>1}
+ const {version,gate,multiGate,openGates,recs,info,at,expires}=release
+ const view:Card={version,gate,multiGate,openGates,recs,info,at,expires,training:e.mode==='fixture',sandbox:e.mode==='history',travel:e.travel||'walk',changed:release.gateVersion>1}
  if(c==='guest'){check(auth===e.guestId,'无效的来宾链接',403)}
  else{
  const h=await digest(auth),t=release.tasks?.find(t=>t.hash===h)

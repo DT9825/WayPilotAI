@@ -2,7 +2,8 @@ export type XY=[number,number]
 export type TravelMode='walk'|'bike'
 export type Place={id:string,name:string,xy:XY,address:string,kind:'gate'|'bus'|'metro'|'parking'|'manual',source:string}
 export type Leg={from:string,to:string,source:string,status:'valid'|'missing'|'review',s:number|null,m:number|null,path:XY[],reason?:string,time:number}
-export type Route={origin:Place,wrong?:Place,direct:Leg,via?:Leg,fix?:Leg,extra:number|null,extraM?:number|null,reason:string,split?:XY,facing?:string,road?:string,blocked?:boolean}
+export type Route={origin:Place,targetGate?:Place,wrong?:Place,direct:Leg,via?:Leg,fix?:Leg,extra:number|null,extraM?:number|null,reason:string,split?:XY,facing?:string,road?:string,blocked?:boolean}
+export type GateRec={originId:string,originName:string,kind:Place['kind'],gate:Place,s:number|null,m:number|null,savedS:number|null,savedM:number|null}
 export type Post={id:string,name:string,xy:XY,origins:string[],facing:string,rule:'normal'|'lock'|'ban',verified:boolean,conflicts?:string[],manual?:boolean}
 export type ChatTurn={q:string,a:string,at:number,act?:string}
 export type Strategy='risk'|'coverage'|'stable'|'near'
@@ -18,10 +19,10 @@ export type Phase='parse'|'gates'|'choose'|'survey'|'routes'|'solve'|'review'|'f
 export type Channel='guest'|'staff'
 export type PublicInfo=Pick<Facts,'title'|'audience'|'arrival'|'where'|'credential'|'checkin'|'tips'|'campus'>
 export type Task={name:string,post:Post,shift:string,contact:string,speech:string,from:string,version:number,hash:string,nonce:string}
-export type Release={state:'active'|'paused'|'revoked',version:number,gate:Place,gateVersion:number,at:number,expires:number,info:PublicInfo,tasks?:Task[],signs?:Post[],plan?:Plan}
-export type Card={version:number,gate:Place,info:PublicInfo,at:number,expires:number,training:boolean,sandbox?:boolean,travel?:TravelMode,changed:boolean,task?:Omit<Task,'hash'|'nonce'>,receipts?:Record<string,number>}
+export type Release={state:'active'|'paused'|'revoked',version:number,gate:Place,multiGate?:boolean,openGates?:Place[],recs?:GateRec[],gateVersion:number,at:number,expires:number,info:PublicInfo,tasks?:Task[],signs?:Post[],plan?:Plan}
+export type Card={version:number,gate:Place,multiGate?:boolean,openGates?:Place[],recs?:GateRec[],info:PublicInfo,at:number,expires:number,training:boolean,sandbox?:boolean,travel?:TravelMode,changed:boolean,task?:Omit<Task,'hash'|'nonce'>,receipts?:Record<string,number>}
 export type EventData={
- id:string,revision:number,mode:'fixture'|'live'|'history',travel?:TravelMode,notice:string,supplement:string,run:string,
+ id:string,revision:number,mode:'fixture'|'live'|'history',travel?:TravelMode,multiGate?:boolean,openGates?:Place[],notice:string,supplement:string,run:string,
  facts:Facts,quotes:Partial<Record<Field,string>>,stops:string[],resources:Resources,phase:Phase,
  gate?:Place,gates:Place[],wrong?:Place,gateVersion:number,origins:Place[],options:Place[],routes:Route[],posts:Post[],solution:Solution,
  log:Evidence[],issue:string,guest?:Release,staff?:Release,guestId:string,expires:number,
@@ -35,6 +36,10 @@ export const travelLabel:Record<TravelMode,string>={walk:'步行',bike:'共享�
 export const selected=(e:EventData)=>e.solution.plans[e.resources.strategy]
 export function originNames(e:EventData,ids:string[]){return e.origins.filter(o=>ids.includes(o.id)).map(o=>o.name).join('、')}
 export const strategyNames={risk:'减少绕行',coverage:'优先覆盖',stable:'少换岗',near:'就近布岗'}
-export function makeSpeech(e:EventData){return ['您好，'+(e.facts.audience||'来宾')+'请前往'+(e.gate?.name||'指定入口'),e.facts.credential,e.facts.checkin].map(s=>s.trim().replace(/[。！!]+$/,'')).filter(Boolean).join('。')+'。'}
+export function makeSpeech(e:EventData,gateName?:string){
+ const g=gateName||e.gate?.name||'当前入口'
+ const body=e.multiGate&&e.facts.where?'入校后请前往'+e.facts.where:'请前往'+g
+ return ['您好，'+(e.facts.audience||'来宾')+body,e.facts.credential,e.facts.checkin].map(s=>s.trim().replace(/[。！!]+$/,'')).filter(Boolean).join('。')+'。'
+}
 export function diff(a?:Plan,b?:Plan){const old=a?.ids??[],next=b?.ids??[];return {keep:next.filter(i=>old.includes(i)),add:next.filter(i=>!old.includes(i)),drop:old.filter(i=>!next.includes(i))}}
 

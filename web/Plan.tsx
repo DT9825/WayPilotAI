@@ -16,7 +16,7 @@ export function PlanPanel({e,act,busy,focus,select,go}:PanelProps){
  <Counter value={r} onChange={resources=>act('resources',{resources})} disabled={busy}/>
  <div className="seg">{(['risk','coverage'] as const).map(k=><button disabled={busy} key={k} className={r.strategy===k?'on':''} onClick={()=>strategy(k)}>{k==='risk'?'优先减少绕行':'优先覆盖更多来路'}</button>)}</div>
  {s.error?<div className="alert">{s.error}</div>:plan&&<>
- <div className="metric"><div><strong>{plan.covered.length} <i>/ {total}</i></strong><small>预计覆盖来路</small></div><div><strong>{minute(plan.worst)}</strong><small>最大已知遗漏绕行</small></div></div>
+ <div className="metric"><div><span>COVERAGE</span><strong>{plan.covered.length} <i>/ {total}</i></strong><small>预计覆盖来路</small></div><div><span>DETOUR RISK</span><strong>{minute(plan.worst)}</strong><small>最大已知遗漏绕行</small></div></div>
  <div className="bars">{e.origins.map(o=><button aria-label={o.name} title={o.name} key={o.id} onClick={()=>{go(1);select(o.id)}} className={plan.covered.includes(o.id)?'filled':''}/>)}</div>
  {plan.missed.length?<p className="gap">缺口 · {originNames(e,plan.missed)}{plan.unknown.length?'（'+plan.unknown.length+' 条代价未知）':''}</p>:<p className="good">当前方案覆盖全部纳入来路</p>}
  {s.limited&&<p className="hint">遗漏代价不可比，按覆盖数排序。</p>}
@@ -49,9 +49,14 @@ export function Command({e,act,busy,tab,go,select,notify}:PanelProps){
  set('');setOpenChat(true)
  await act('ask',{question:q})
  }
- const prompts=tab===1
-  ?['为什么陌生来宾容易走错门？','哪条来路走错代价最大？','哪些站点无需安排人手？']
+ const prompts=e.multiGate
+  ?['地铁与各向公交分别走哪个门最近？','志愿者和指示牌分别放在哪几个门最合理？','自驾或网约车推荐定位哪个门？']
+  :tab===1
+  ?['为什么陌生来宾容易走错门？','哪条来路走错代价最大？',e.facts.restriction?'交通调整对来宾有什么影响？':'哪些站点无需安排人手？']
   :['少 1 名志愿者该保哪岗？','帮我分析当前遗漏风险与补救话术','改成优先覆盖更多来路']
+ const holder=e.multiGate
+  ?'问 AI，不同来路如何选门？'
+  :tab===1?'问 AI，哪个路口最容易走错？':'问 AI，少 1 名志愿者怎么排？'
  return <div className="aiDock">
   {openChat&&turns.length>0&&<div className="aiChatCard">
    <div className="aiChatHead"><span><Sparkles/>引路人 AI 现场指挥顾问（DeepSeek 实时研判）</span><button className="icon" title="收起对话" onClick={()=>setOpenChat(false)}><X/></button></div>
@@ -63,12 +68,12 @@ export function Command({e,act,busy,tab,go,select,notify}:PanelProps){
   </div>}
   <div className="aiChips">
    {turns.length>0&&!openChat&&<button type="button" onClick={()=>setOpenChat(true)}><MessageSquareText/>展开 AI 顾问回答（{turns.length}）</button>}
-   {prompts.map(p=><button key={p} type="button" disabled={busy} onClick={()=>askAI(p)}>{p}</button>)}
+   {prompts.map((p,i)=><button key={p} title={p} aria-label={p} type="button" disabled={busy} onClick={()=>askAI(p)}>{(e.multiGate?['不同来路选哪扇门','如何分配迎宾岗','自驾定位到哪里']:tab===1?['为什么容易走错门','哪条来路绕行最远',e.facts.restriction?'管制影响':'哪些站点免设岗']:['少一人该保哪岗','缺口与补救话术','优先覆盖来路'])[i]}</button>)}
   </div>
   <form className="command" onSubmit={v=>{v.preventDefault();void askAI(input)}}>
    <Sparkles/>
-   <input aria-label="询问 AI 空间顾问" placeholder={tab===1?'向 AI 顾问提问：为什么容易走去北门？11路管制有什么影响？':'向 AI 顾问提问或下达指令：若少1个志愿者该撤哪岗？'} value={input} onChange={ev=>set(ev.target.value)} onFocus={()=>{if(turns.length)setOpenChat(true)}}/>
-   <button disabled={busy||!input.trim()}>{busy?<LoaderCircle className="spin"/>:<ArrowUp/>}</button>
+   <input aria-label="询问 AI 空间顾问" placeholder={holder} value={input} onChange={ev=>set(ev.target.value)} onFocus={()=>{if(turns.length)setOpenChat(true)}}/>
+   <button aria-label="发送指令" disabled={busy||!input.trim()}>{busy?<LoaderCircle className="spin"/>:<ArrowUp/>}</button>
   </form>
  </div>
 }

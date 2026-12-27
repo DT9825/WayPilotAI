@@ -54,4 +54,9 @@ test('compass gate consistency, distance formatting and spatial insights',()=>{
  assert.equal(distText(1480),'1.48 km')
  const e=sample()
  assert.ok((e.insight?.length??0)>=2)
+ e.multiGate=true;e.openGates=e.gates
+ e.routes.forEach((r,i)=>{r.targetGate=e.gates[i%2]})
+ const multiPosts=candidates(e.routes,true)
+ assert.equal(multiPosts.length,2)
+ assert.ok(buildInsights(e).some(s=>s.includes('多门开放智能分流')))
 })

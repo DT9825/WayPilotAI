@@ -8,7 +8,8 @@ const safe=(x:any)=>typeof x==='string'?x.slice(0,150):''
 const clean=(x:string)=>x.replace(/[ \-·—（）()【】]/g,'')
 const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms))
 export function dirConsistent(label:string,xy:XY,center?:XY){
- if(!center||meters(center,xy)<45)return true
+ if(!center)return true
+ if(meters(center,xy)<65)return !/[东西南北]/.test(label)
  const dx=xy[0]-center[0],dy=xy[1]-center[1]
  if(/北/.test(label)&&!/南北/.test(label)&&dy<-0.0005)return false
  if(/南/.test(label)&&!/南北/.test(label)&&dy>0.0005)return false
@@ -84,7 +85,9 @@ export class Amap{
  }catch(err){record(this.e,'Web · v5/place/'+op,err instanceof Problem?err.message:'地点服务超时或格式异常',start,false);return []}
  }
  async gates(){
- const e=this.e,{campus,gate,city}=e.facts
+ const e=this.e,{city}=e.facts
+ const campus=e.facts.campus.replace(/[ \-·]*(?:大讲堂|礼堂|体育馆|图书馆|报告厅|会议中心|学术厅|行政楼|教学楼).*$/,'').trim()||e.facts.campus
+ const gate=/各.*门|多门|不限|均可/.test(e.facts.gate)?'':e.facts.gate
  if(!campus){e.issue='请先补充活动场地名称与城市';return []}
  const hits=await this.mcp('maps_text_search',{keywords:campus+gate,city})
  const anchor=hits[0]?.id?(await this.mcp('maps_search_detail',{id:hits[0].id}))[0]:undefined
@@ -104,12 +107,18 @@ export class Amap{
  if(top?.location)e.amend=top.location
  const stripCampus=(g:string)=>g.replace(campus,'').replace(core,'').replace(/^.*?校[区园]/,'').replace(/^[ ·\-—()（）]+/,'').trim()||g
  if(gate){
- const sg=stripCampus(gate),gHit=await this.geo(campus+sg,city)
+ const sg=stripCampus(gate),gHit=await this.geo(target+sg,city)
  if(gHit&&dirConsistent(sg,gHit.xy,center)&&(!center||meters(center,gHit.xy)<2200))add({id:'geo_gate',adname:city,address:gHit.label},campus+' · '+sg,gHit.xy,gHit.source)
  }
  if(e.facts.wrong){
- const sw=stripCampus(e.facts.wrong),wHit=await this.geo(campus+sw,city)
+ const sw=stripCampus(e.facts.wrong),wHit=await this.geo(target+sw,city)
  if(wHit&&dirConsistent(sw,wHit.xy,center)&&(!center||meters(center,wHit.xy)<2200))add({id:'geo_wrong',adname:city,address:wHit.label},campus+' · '+sw,wHit.xy,wHit.source)
+ }
+ if(!gate){
+ for(const dir of ['南门','北门','东门','西门']){
+  const dHit=await this.geo(target+dir,city)
+  if(dHit&&center&&meters(center,dHit.xy)>120&&meters(center,dHit.xy)<2400&&dirConsistent(dir,dHit.xy,center))add({id:'geo_'+dir,adname:city,address:dHit.label},campus+' · '+dir,dHit.xy,dHit.source)
+ }
  }
  const named=(p:any)=>clean(p.name||'').includes(core)&&sameCampus(p.name||'')&&!/^1203/.test(safe(p.typecode))&&/(门|[出入]口|通道|门岗|门广场|门牌坊)[)）]?$/.test(p.name)&&!/停车场|车库|公寓|宿舍|地铁|公交站|银行|\d+栋/.test(p.name)
  const candidates=[...full,...full.slice(0,3).flatMap(p=>p.children||[]),...hits,anchor].filter(Boolean)
@@ -119,11 +128,16 @@ export class Amap{
  const xy=coord(p.location)
  if(xy&&dirConsistent(p.name,xy,center))add(p,p.name,p.location,/牌坊|广场/.test(p.name)?'门旁地标 · 方位吻合':'高德门址')
  }
- for(const p of full.slice(0,4)){
- if(!clean(p.name).includes(core)||clean(p.name).length>target.length+7)continue
+ for(const p of full.slice(0,!gate?10:4)){
+ if(!clean(p.name).includes(core)||!sameCampus(p.name||'')||/停车场|车库|公寓|宿舍|酒店|餐厅|银行|便利店/.test(p.name))continue
+ if(gate&&clean(p.name).length>target.length+7)continue
  const entr=coord(p.navi?.entr_location)
- const side=center&&entr&&meters(center,entr)>60?compass(center,entr)+'侧':''
- add(p,p.name+' · '+(side?side+'默认导航入口':'默认导航入口')+(p.address?'（'+safe(p.address).slice(0,14)+'）':''),p.navi?.entr_location,'高德默认导航落点'+(side?' · 位于校区'+side:''))
+ if(!entr||center&&meters(center,entr)>2200)continue
+ const side=center&&meters(center,entr)>60?compass(center,entr)+'侧':''
+ if(!gate&&out.some(g=>meters(g.xy,entr)<180))continue
+ const subTag=safe(p.name).replace(/[()（）]/g,'').replace(clean(campus),'').replace(core,'').replace(sub,'').replace(/^[\-· ]+/,'').slice(0,10)
+ const label=!gate&&clean(p.name)!==target?campus+' · '+(side||'分')+'入校口'+(subTag?'（'+subTag+'）':''):p.name+' · '+(side?side+'正门入口':'默认导航入口')+(p.address?'（'+safe(p.address).slice(0,14)+'）':'')
+ add(p,label,entr,!gate?'高德分区导航入校口'+(side?' · '+side:''):'高德默认导航落点'+(side?' · 位于校区'+side:''))
  }
  if(top?.location){
  const nearby=await this.places({location:top.location,radius:'1600',keywords:core+' 出入口'})
@@ -133,11 +147,13 @@ export class Amap{
  return out.slice(0,12)
  }
  async survey(){
- const e=this.e,g=e.gate!,location=g.xy.join(',')
- const found=await this.mcp('maps_around_search',{location,radius:'1800',keywords:'地铁站|公交站'})
+ const e=this.e,g=e.gate!
+ const hub=(e.multiGate&&coord(e.amend))?coord(e.amend)!:g.xy,location=hub.join(',')
+ const found=await this.mcp('maps_around_search',{location,radius:e.multiGate?'2200':'1800',keywords:'地铁站|公交站'})
  const ids=new Set(found.map(x=>x.id))
  const places:Place[]=[]
- for(const [types,kind,radius] of [['150500','metro','3000'],['150700','bus','1800'],['150900','parking','800']] as const){
+ const specs=e.multiGate?[['150500','metro','3200'],['150700','bus','2200'],['150900','parking','1200']] as const:[['150500','metro','3000'],['150700','bus','1800'],['150900','parking','800']] as const
+ for(const [types,kind,radius] of specs){
  const data=await this.places({location,radius,types,sortrule:'distance'})
  const push=(p:any)=>{
  const xy=coord(p.location)
@@ -155,8 +171,17 @@ export class Amap{
  function pick(p?:Place){if(p&&!picks.includes(p)&&picks.length<5)picks.push(p)}
  const base=(s:string)=>clean(s).replace(/地铁站?|公交站?|站$|停车场/g,'')
  for(const stop of e.stops){const n=base(stop);if(n)pick(places.find(p=>base(p.name).includes(n)))}
- for(const kind of ['metro','bus','parking'])pick(places.find(p=>p.kind===kind))
- for(const p of [...places].sort((a,b)=>meters(a.xy,g.xy)-meters(b.xy,g.xy)))pick(p)
+ if(e.multiGate&&e.openGates&&e.openGates.length>=2){
+  pick(places.find(p=>p.kind==='metro'))
+  for(const og of e.openGates){
+   const nearStop=[...places].filter(p=>p.kind!=='parking'&&!picks.some(x=>meters(x.xy,p.xy)<220)).sort((a,b)=>meters(a.xy,og.xy)-meters(b.xy,og.xy))[0]
+   pick(nearStop)
+  }
+  pick(places.find(p=>p.kind==='parking'))
+ }else{
+  for(const kind of ['metro','bus','parking'])pick(places.find(p=>p.kind===kind))
+ }
+ for(const p of [...places].sort((a,b)=>meters(a.xy,hub)-meters(b.xy,hub)))pick(p)
  e.options=places;e.origins=picks
  if(!picks.length)e.issue='未发现附近有效站点，可在地图上补充起点'
  }
@@ -197,6 +222,23 @@ export class Amap{
  const e=this.e,g=e.gate!,w=e.wrong
  const o=e.origins.find(p=>!e.routes.some(r=>r.origin.id===p.id))
  if(!o)return
+ if(e.multiGate&&e.openGates&&e.openGates.length>=2){
+  const ranked=[...e.openGates].sort((a,b)=>meters(o.xy,a.xy)-meters(o.xy,b.xy))
+  let bestGate=ranked[0],altGate=ranked.find(x=>x.id!==bestGate.id&&meters(x.xy,bestGate.xy)>220)??ranked[1]
+  let bestLeg=await this.walk(o,bestGate)
+  let altLeg=altGate?await this.walk(o,altGate):undefined
+  if(altGate&&altLeg?.status==='valid'&&bestLeg.status==='valid'&&altLeg.s!=null&&bestLeg.s!=null&&altLeg.s<bestLeg.s){
+   ;[bestGate,altGate]=[altGate,bestGate];[bestLeg,altLeg]=[altLeg,bestLeg]
+  }
+  const savedS=altLeg?.status==='valid'&&bestLeg.status==='valid'&&altLeg.s!=null&&bestLeg.s!=null&&altLeg.s>bestLeg.s?altLeg.s-bestLeg.s:0
+  const savedM=altLeg?.m!=null&&bestLeg.m!=null&&altLeg.m>bestLeg.m?altLeg.m-bestLeg.m:0
+  const short=(s:string)=>s.replace(e.facts.campus,'').replace(e.facts.campus.replace(/（/g,'(').replace(/）/g,')'),'').replace(/^[()（） ·\-]+/,'')||s
+  e.routes.push({
+   origin:o,targetGate:bestGate,wrong:altGate,direct:bestLeg,via:altLeg,extra:savedS,extraM:savedM,
+   reason:savedS>60?'就近推荐走「'+short(bestGate.name)+'」，比绕行「'+short(altGate?.name||'远端校门')+'」少走 '+savedM+' 米、省 '+Math.round(savedS/60*10)/10+' 分钟':'最近入口为「'+short(bestGate.name)+'」'
+  })
+  return
+ }
  const direct=await this.walk(o,g)
  let via,fix
  if(w){

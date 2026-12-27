@@ -87,6 +87,21 @@ export function assess(origin:Place,direct:Leg,wrong?:Place,via?:Leg,fix?:Leg,bl
 export function buildInsights(e:EventData):string[]{
  const notes:string[]=[]
  const modeName=travelLabel[e.travel||'walk']
+ if(e.multiGate&&e.openGates&&e.openGates.length>=2){
+  const normCampus=e.facts.campus.replace(/（/g,'(').replace(/）/g,')')
+  const shortG=(s:string)=>s.replace(e.facts.campus,'').replace(normCampus,'').replace(/^[()（） ·\-]+/,'')||s
+  notes.push('多门开放智能分流：通知未限制唯一入口，系统已识别 '+e.openGates.length+' 处不同方位入校口（'+e.openGates.map(g=>shortG(g.name)).join('、')+'），按来宾交通站点自动匹配最近校门。')
+  const saved=[...e.routes].filter(r=>r.extra!=null&&r.extra>60&&r.targetGate).sort((a,b)=>(b.extra??0)-(a.extra??0))
+  if(saved[0]){
+   const top=saved[0]
+   notes.push('最大少走弯路收益：从「'+top.origin.name+'」抵达的来宾就近走「'+shortG(top.targetGate!.name)+'」，比盲目绕去远端校门可少走 '+(top.extraM?distText(top.extraM)+'、':'')+'节省 '+minute(top.extra)+'。')
+  }
+  const byGate=new Map<string,string[]>()
+  for(const r of e.routes){const g=shortG((r.targetGate||e.gate)!.name);byGate.set(g,[...(byGate.get(g)||[]),r.origin.name])}
+  notes.push('分来向推荐汇总：'+[...byGate.entries()].map(([g,os])=>os.join('/')+' → 推荐走【'+g+'】').join('；')+'。')
+  if(e.facts.where)notes.push('校内衔接建议：来宾从各自最近校门入校后仍需前往「'+e.facts.where+'」，建议在主要客流校门内侧部署迎宾志愿者或指示牌。')
+  return notes.slice(0,4)
+ }
  if(e.gate&&e.wrong&&e.mode!=='fixture'){
  const gap=Math.round(meters(e.gate.xy,e.wrong.xy)),dir=compass(e.gate.xy,e.wrong.xy)
  const isDefault=/默认|导航引导/.test(e.wrong.source+e.wrong.name)
@@ -105,9 +120,31 @@ export function buildInsights(e:EventData):string[]{
  if(e.gate&&e.mode!=='fixture')notes.push('多方式到场建议：当前按「'+modeName+'」规划分岔点；自驾或网约车来宾请务必定位至「'+e.gate.name+'」，避免按校名默认落客。')
  return notes.slice(0,4)
 }
-export function candidates(routes:Route[]){
+export function candidates(routes:Route[],multiGate=false){
  const posts:Post[]=[]
  let people=0,signs=0
+ if(multiGate){
+  const groups=new Map<string,{gate:Place,routes:Route[]}>()
+  for(const r of routes){
+   const g=r.targetGate
+   if(!g)continue
+   const cur=groups.get(g.id)??{gate:g,routes:[]}
+   cur.routes.push(r);groups.set(g.id,cur)
+  }
+  const ordered=[...groups.values()].sort((a,b)=>{
+   const score=(xs:Route[])=>xs.some(x=>x.origin.kind==='metro')?1000+xs.length*100:xs.length*100+Math.max(0,...xs.map(x=>x.extra??0))/10
+   return score(b.routes)-score(a.routes)
+  })
+  for(const grp of ordered.slice(0,6)){
+   const hasMetro=grp.routes.some(r=>r.origin.kind==='metro')
+   const allParking=grp.routes.every(r=>r.origin.kind==='parking')
+   const sign=allParking||(!hasMetro&&grp.routes.length===1&&people>=2)
+   const id=sign?'S'+(++signs):'P'+(++people)
+   const fromNames=grp.routes.map(r=>r.origin.name).slice(0,2).join('、')
+   posts.push({id,name:grp.gate.name+' · 入校迎宾点',xy:grp.gate.xy,origins:grp.routes.map(r=>r.origin.id),facing:'面向'+fromNames+'来客，指引前往校内会场',rule:'normal',verified:false})
+  }
+  return posts
+ }
  for(const r of routes){
  if(!r.split||posts.length>=6)continue
  const xy=r.split

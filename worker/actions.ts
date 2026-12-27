@@ -3,7 +3,7 @@ import {emptyFacts,labels,selected,type EventData,type Resources,type Place,type
 import {fixture,historical,transit} from '../domain/sample'
 import {assess,meters} from '../domain/space'
 import {consult} from './ai'
-import {compute,moving,reroute,run} from './graph'
+import {chooseMulti,compute,moving,reroute,run} from './graph'
 import {check,limit,record,uid,type Env,Problem} from './common'
 import {publication,publish} from './publish'
 const num=z.number().int().min(0).max(99)
@@ -50,6 +50,17 @@ export async function action(e:EventData,b:any,env:Env,ip:string){
  if(e.phase!=='choose')e.run=uid()
  e.phase='choose'
  await run(e,env,{gate,wrong});break
+ }
+ case 'multigate':{
+ live();await quota()
+ check(['review','choose','failed','cancelled'].includes(e.phase),'请等待当前分析结束')
+ const spaced:Place[]=[]
+ for(const g of e.gates.filter(x=>!/车场/.test(x.source))){
+  if(!spaced.some(s=>meters(s.xy,g.xy)<180))spaced.push(g)
+  if(spaced.length>=4)break
+ }
+ check(spaced.length>=2,'当前场地未发现多处不同方向校门，请使用地图选点确认入口')
+ e.run=uid();chooseMulti(e,spaced);break
  }
  case 'origins':{
  live();review();await quota()

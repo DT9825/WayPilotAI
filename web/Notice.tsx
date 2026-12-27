@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {BookOpen,ChevronRight,ClipboardPaste,FileText,History,Plus,Sparkles,SquareStack,Undo2,X} from 'lucide-react'
-import {example} from '../domain/sample'
+import {example,multiGateExample} from '../domain/sample'
 import {labels,type Field,type Resources,type View} from '../domain/model'
 import {Counter,FieldInput,Next,Title,CopyButton,type PanelProps} from './shared'
 export type Draft={notice:string,supplement:string,resources:Resources}
@@ -11,8 +11,8 @@ export function Notice({draft,set,start,busy,live}:{draft:Draft,set:(v:Draft)=>v
  <Title>活动通知<span className="ai"><Sparkles/>AI 解析</span></Title>
  <p className="hint">粘贴通知，核查入口和来路，生成现场布岗方案。</p>
  <div className="notice">
- <textarea aria-label="活动通知原文" maxLength={5000} placeholder={'在这里粘贴活动通知…\n\n建议包含活动场地、指定入口、到场时间和入场要求。'} value={draft.notice} onChange={e=>set({...draft,notice:e.target.value})}/>
- <div><button className="link" onClick={()=>set({...draft,notice:example})}><FileText/>填入示例通知</button><small>{draft.notice.length} / 5000</small></div>
+ <textarea aria-label="活动通知原文" maxLength={5000} placeholder={'在这里粘贴活动通知…\n\n建议写明场地、入口、到场时间和要求。'} value={draft.notice} onChange={e=>set({...draft,notice:e.target.value})}/>
+ <div className="noticeExamples"><span><button className="link" title="填入中大单门管控示例" onClick={()=>set({...draft,notice:example})}><FileText/>中大 · 单门</button><button className="link" title="填入广工多门分流示例" onClick={()=>set({...draft,notice:multiGateExample})}><FileText/>广工 · 多门</button></span><small>{draft.notice.length}/5000</small></div>
  </div>
  <button className="link extra" onClick={()=>{toggle(!extra);if(extra)set({...draft,supplement:''})}}>{extra?<X/>:<Plus/>}{extra?'移除补充公告':'添加补充公告'}</button>
  {extra&&<textarea rows={4} maxLength={1500} placeholder="粘贴临时交通调整、入口变更等补充说明" value={draft.supplement} onChange={e=>set({...draft,supplement:e.target.value})}/>}
